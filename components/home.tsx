@@ -645,7 +645,7 @@ function RagExplorer() {
   )
 }
 
-function AboutSection() {
+export function AboutSection() {
   const stack = [
     { name: "Python", Icon: SiPython },
     { name: "TypeScript", Icon: SiTypescript },
@@ -894,7 +894,7 @@ function AboutSection() {
 }
 
 // ─── Capability Section ───────────────────────────────────────────────────────
-function CapabilitySection() {
+export function CapabilitySection() {
   const ref = useRef<HTMLElement>(null)
   const inView = useInView(ref, { once: true, margin: "-80px" })
 
@@ -1096,7 +1096,7 @@ function CapabilitySection() {
 }
 
 // ─── Credentials Section ──────────────────────────────────────────────────────
-function CredentialsSection() {
+export function CredentialsSection() {
   return (
     <section className="max-w-[1200px] mx-auto px-8 py-28">
       <div className="mb-16">
@@ -1204,7 +1204,7 @@ const designWork: { src: string; alt: string; title: string; role: string; tags:
   { span: 3, src: "/design-work/outreach-desk.jpg", alt: "Approval-first outreach tool: today view with message queue; names blurred", title: "Outreach Desk", role: "Product design", tags: ["Design comps", "Email"], note: "An approval-first tool: review each drafted message, approve, and nothing sends until you press the button." },
 ]
 
-function DesignWorkSection() {
+export function DesignWorkSection() {
   const dlg = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState<number | null>(null)
   const w = open === null ? null : designWork[open]
@@ -1551,7 +1551,7 @@ const marqueeItems = [
 // ─── Automation Section ──────────────────────────────────────────────────────
 // Internal tooling with no public artifact. Deliberately has no Source or Live
 // Demo affordance : the tag states why instead of showing a dead button.
-function AutomationSection() {
+export function AutomationSection() {
   const labels = [
     { name: "Needs reply", count: 4, w: 26 },
     { name: "Waiting on them", count: 11, w: 62 },
@@ -1780,7 +1780,7 @@ function ProjectMockup({ p, i, n, progress }: {
 }
 
 // ─── Work Section (scroll-scrubbed) ──────────────────────────────────────────
-function WorkSection() {
+export function WorkSection() {
   const containerRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] })
   const n = projects.length
@@ -1859,6 +1859,79 @@ function WorkSection() {
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
+export function ContactSection() {
+  return (
+      <section id="contact" tabIndex={-1} className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14 focus:outline-none">
+        <div className="grid grid-cols-1 lg:grid-cols-[45fr_55fr] gap-12 lg:gap-16">
+          <div>
+            <Reveal>
+              <h2 className="text-[clamp(40px,5.5vw,58px)] leading-[1] tracking-[-0.025em]"
+                style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400 }}>
+                Get in touch
+              </h2>
+            </Reveal>
+            <FadeUp delay={0.1}>
+              <p className="text-[15px] leading-[1.75] mt-8 max-w-[420px]" style={{ color: "#bbb" }}>
+                RAG document Q&A. Websites and web apps. Mobile apps. Predictive models and dashboards. Workflow automation with make.com, n8n and Apps Script.
+              </p>
+            </FadeUp>
+          </div>
+          <FadeUp delay={0.1}>
+            <ContactForm />
+          </FadeUp>
+        </div>
+      </section>
+  )
+}
+
+export function SiteFooter() {
+  return (
+      <footer className="max-w-[1200px] mx-auto px-8 py-16">
+        <div className="flex items-start justify-between gap-8">
+          <div>
+            <p className="text-[28px] leading-none tracking-[-0.02em] mb-4"
+              style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
+              Let&apos;s work together.
+            </p>
+            <a href="mailto:kanishkpansari1217@gmail.com" className="text-[12px] transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>
+              kanishkpansari1217@gmail.com
+            </a>
+          </div>
+          <div className="flex items-center gap-5 pt-1">
+            <a href="https://github.com/Kanishk1217" target="_blank" rel="noopener noreferrer"
+              className="transition-colors hover:text-[#ededed]" style={{ color: "#bbb" }} aria-label="GitHub">
+              <SiGithub className="w-4 h-4" />
+            </a>
+            <a href="https://www.linkedin.com/in/kanishk-pansari-8b60a2356/" target="_blank" rel="noopener noreferrer"
+              className="transition-colors hover:text-[#ededed]" style={{ color: "#bbb" }} aria-label="LinkedIn">
+              <LinkedInIcon className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-14 text-xs" style={{ color: "#ccc" }}>
+          <p>© 2026 Kanishk Pansari</p>
+          <Link href="/privacy" className="inline-flex items-center min-h-11 hover:text-white transition-colors">Privacy</Link>
+          <Link href="/terms" className="inline-flex items-center min-h-11 hover:text-white transition-colors">Terms</Link>
+        </div>
+      </footer>
+  )
+}
+
+export function SectionPage({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <div style={{ color: "#ededed", minHeight: "100vh", background: "#000" }}>
+        <Nav />
+        <main id="main" tabIndex={-1} className="focus:outline-none pt-14">
+          <h1 className="sr-only">{title}</h1>
+          {children}
+        </main>
+        <SiteFooter />
+      </div>
+    </MotionConfig>
+  )
+}
+
 export default function Home({ posts }: { posts: PostMeta[] }) {
   const heroRef = useRef<HTMLElement>(null)
   const { scrollY } = useScroll()
@@ -1905,12 +1978,12 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.6 }}
               className="flex gap-3 flex-wrap">
-              <a href="#contact"
+              <a href="/contact"
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium cursor-pointer transition-all duration-200 hover:bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 style={{ background: "#fff", color: "#000", borderRadius: 3 }}>
                 <Mail className="w-3.5 h-3.5" /> Get in touch
               </a>
-              <a href="#work"
+              <a href="/work"
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium transition-all duration-200"
                 style={{ border: "1px solid #1c1d22", color: "#ccc", borderRadius: 3 }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = "#333"; e.currentTarget.style.color = "#ededed" }}
@@ -2067,59 +2140,12 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
         </div>
       </section>
 
-      {/* ══ CONTACT */}
-      <section id="contact" tabIndex={-1} className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14 focus:outline-none">
-        <div className="grid grid-cols-1 lg:grid-cols-[45fr_55fr] gap-12 lg:gap-16">
-          <div>
-            <Reveal>
-              <h2 className="text-[clamp(40px,5.5vw,58px)] leading-[1] tracking-[-0.025em]"
-                style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400 }}>
-                Get in touch
-              </h2>
-            </Reveal>
-            <FadeUp delay={0.1}>
-              <p className="text-[15px] leading-[1.75] mt-8 max-w-[420px]" style={{ color: "#bbb" }}>
-                RAG document Q&A. Websites and web apps. Mobile apps. Predictive models and dashboards. Workflow automation with make.com, n8n and Apps Script.
-              </p>
-            </FadeUp>
-          </div>
-          <FadeUp delay={0.1}>
-            <ContactForm />
-          </FadeUp>
-        </div>
-      </section>
+      <ContactSection />
 
       {/* ══ FOOTER */}
       </main>
 
-      <footer className="max-w-[1200px] mx-auto px-8 py-16">
-        <div className="flex items-start justify-between gap-8">
-          <div>
-            <p className="text-[28px] leading-none tracking-[-0.02em] mb-4"
-              style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
-              Let&apos;s work together.
-            </p>
-            <a href="mailto:kanishkpansari1217@gmail.com" className="text-[12px] transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>
-              kanishkpansari1217@gmail.com
-            </a>
-          </div>
-          <div className="flex items-center gap-5 pt-1">
-            <a href="https://github.com/Kanishk1217" target="_blank" rel="noopener noreferrer"
-              className="transition-colors hover:text-[#ededed]" style={{ color: "#bbb" }} aria-label="GitHub">
-              <SiGithub className="w-4 h-4" />
-            </a>
-            <a href="https://www.linkedin.com/in/kanishk-pansari-8b60a2356/" target="_blank" rel="noopener noreferrer"
-              className="transition-colors hover:text-[#ededed]" style={{ color: "#bbb" }} aria-label="LinkedIn">
-              <LinkedInIcon className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-14 text-xs" style={{ color: "#ccc" }}>
-          <p>© 2026 Kanishk Pansari</p>
-          <Link href="/privacy" className="inline-flex items-center min-h-11 hover:text-white transition-colors">Privacy</Link>
-          <Link href="/terms" className="inline-flex items-center min-h-11 hover:text-white transition-colors">Terms</Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
     </MotionConfig>
   )

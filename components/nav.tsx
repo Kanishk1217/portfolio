@@ -6,10 +6,10 @@ import { SiGithub } from "react-icons/si"
 import { Menu, X } from "lucide-react"
 
 const LINKS = [
-  { label: "Work", href: "/#work" },
-  { label: "Design", href: "/#design" },
-  { label: "About", href: "/#about" },
-  { label: "Writing", href: "/#writing" },
+  { label: "Work", href: "/work" },
+  { label: "Design", href: "/design" },
+  { label: "About", href: "/about" },
+  { label: "Writing", href: "/blog" },
   { label: "Services", href: "/services" },
 ]
 
@@ -62,7 +62,7 @@ export default function Nav() {
           <SiGithub className="w-[15px] h-[15px]" />
         </a>
         <Link
-          href="/#contact"
+          href="/contact"
           className="inline-flex items-center px-3.5 py-1.5 text-[13px] font-medium text-white border border-white/30 hover:bg-white/10 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
           style={{ borderRadius: 3 }}
         >
