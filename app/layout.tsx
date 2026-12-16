@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   creator: "Kanishk Pansari",
   keywords: ["Kanishk Pansari", "Kanishk Pansari portfolio", "AI engineer", "RAG engineer", "full-stack developer", "AI engineer Ahmedabad", "UI/UX designer", "web designer Ahmedabad"],
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-icon.png" },
 }
 

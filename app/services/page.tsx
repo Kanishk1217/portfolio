@@ -28,9 +28,58 @@ const process = [
   { step: "04", title: "Delivery + handoff", desc: "Live product, source code, and a walkthrough. You own everything." },
 ]
 
+const faqs = [
+  { q: "Do you take freelance AI projects?", a: "Yes. I am an AI engineer at Agility and also take independent projects, up to 50 hours a week, on India time (IST). Client work is under NDA, so examples are anonymised and walkthroughs are on request." },
+  { q: "What does a RAG document Q&A system cost?", a: "Typically $3,200 to $6,500 over two to four weeks. That covers ingestion with an OCR fallback, retrieval, answers that cite the page and line they came from, a chat interface and deployment on AWS or Cloudflare." },
+  { q: "How do the answers cite their sources?", a: "Documents are split into chunks that remember the page and line they started on. The model answers only from the retrieved chunks, and every value links back to its page and line. If a value appears in several places, all locations are listed." },
+  { q: "Can you design the product as well as build it?", a: "Yes. I design the interfaces myself, from Figma to shipped code: websites, product screens and design systems. A website design and build typically costs $1,500 to $3,800 over one to three weeks." },
+  { q: "Which stack do you work in?", a: "Python and FastAPI, Node.js, TypeScript with Next.js and React, Flutter for mobile, PostgreSQL with pgvector, and AWS (Lambda, S3, Bedrock) or Cloudflare for hosting." },
+  { q: "How do we start?", a: "Email me with the goal and the data or documents involved. I reply with questions, then a fixed quote, scope and timeline in writing before any work begins." },
+]
+
+const SITE = "https://kanishk-portfolio.pages.dev"
+const money = (range: string) => (range.match(/\d[\d,]*/g) ?? []).map(n => Number(n.replace(/,/g, "")))
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": `${SITE}/#service`,
+      name: "Kanishk Pansari: AI engineering and design services",
+      url: `${SITE}/services`,
+      provider: { "@id": `${SITE}/#person` },
+      areaServed: "Worldwide",
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Services",
+        itemListElement: services.map(sv => {
+          const [lo, hi] = money(sv.price)
+          return {
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: sv.name, description: sv.description },
+            priceSpecification: { "@type": "PriceSpecification", priceCurrency: "USD", minPrice: lo, ...(hi ? { maxPrice: hi } : {}) },
+          }
+        }),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE },
+        { "@type": "ListItem", position: 2, name: "Services", item: `${SITE}/services` },
+      ],
+    },
+  ],
+}
+
 export default function ServicesPage() {
   return (
     <div style={{ background: "#000", color: "#ededed", minHeight: "100vh" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Nav />
       <main id="main" tabIndex={-1} className="focus:outline-none">
 
@@ -127,6 +176,25 @@ export default function ServicesPage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="max-w-[1200px] mx-auto px-8 py-24" style={{ borderTop: "1px solid #1c1d22" }}>
+        <h2 className="text-[clamp(32px,4vw,48px)] leading-[1] tracking-[-0.025em] mb-12"
+          style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400 }}>
+          Questions
+        </h2>
+        <div className="max-w-[760px]" style={{ borderTop: "1px solid #1c1d22" }}>
+          {faqs.map(f => (
+            <details key={f.q} className="group py-5" style={{ borderBottom: "1px solid #1c1d22" }}>
+              <summary className="flex items-center justify-between gap-6 text-[15px] cursor-pointer list-none" style={{ color: "#ededed" }}>
+                {f.q}
+                <span aria-hidden="true" className="text-[18px] transition-transform duration-200 group-open:rotate-45" style={{ color: "#999" }}>+</span>
+              </summary>
+              <p className="text-[14px] leading-[1.8] mt-4" style={{ color: "#bbb" }}>{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 

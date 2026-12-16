@@ -28,8 +28,37 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const post = getPost(slug)
   if (!post) notFound()
 
+  const SITE = "https://kanishk-portfolio.pages.dev"
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.description,
+        datePublished: post.date,
+        dateModified: post.date,
+        inLanguage: "en",
+        mainEntityOfPage: `${SITE}/blog/${slug}`,
+        image: `${SITE}/og.png`,
+        keywords: post.tags?.join(", "),
+        author: { "@type": "Person", "@id": `${SITE}/#person`, name: "Kanishk Pansari", url: SITE },
+        publisher: { "@type": "Person", "@id": `${SITE}/#person`, name: "Kanishk Pansari" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE },
+          { "@type": "ListItem", position: 2, name: "Writing", item: `${SITE}/blog` },
+          { "@type": "ListItem", position: 3, name: post.title, item: `${SITE}/blog/${slug}` },
+        ],
+      },
+    ],
+  }
+
   return (
     <div style={{ background: "#000", color: "#ededed", minHeight: "100vh" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Nav />
       <main id="main" tabIndex={-1} className="focus:outline-none">
 
