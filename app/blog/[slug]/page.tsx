@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${post.title} | Kanishk Pansari`,
     description: post.description,
     alternates: { canonical: `/blog/${slug}` },
-    openGraph: { type: "article", url: `/blog/${slug}`, title: post.title, description: post.description, publishedTime: post.date, authors: ["Kanishk Pansari"], images: [{ url: "/og.png", width: 1200, height: 630, alt: post.title }] },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: ["/og.png"] },
+    openGraph: { type: "article", url: `/blog/${slug}`, title: post.title, description: post.description, publishedTime: post.date, authors: ["Kanishk Pansari"], images: [{ url: "/og-v2.png", width: 1200, height: 630, alt: post.title }] },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: ["/og-v2.png"] },
   }
 }
 

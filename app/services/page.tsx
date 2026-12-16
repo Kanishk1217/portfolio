@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   title: "Services: AI Engineer for Hire | Kanishk Pansari",
   description: "Hire Kanishk Pansari, an AI engineer in Ahmedabad: RAG document Q&A with citations, predictive models, websites, mobile apps and workflow automation, with clear pricing.",
   alternates: { canonical: "/services" },
-  openGraph: { type: "website", url: "/services", title: "Services: AI Engineer for Hire | Kanishk Pansari", description: "RAG document Q&A, websites, mobile apps, predictive models and automation, with clear pricing.", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Kanishk Pansari, AI Engineer" }] },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  openGraph: { type: "website", url: "/services", title: "Services: AI Engineer for Hire | Kanishk Pansari", description: "RAG document Q&A, websites, mobile apps, predictive models and automation, with clear pricing.", images: [{ url: "/og-v2.png", width: 1200, height: 630, alt: "Kanishk Pansari, AI Engineer" }] },
+  twitter: { card: "summary_large_image", images: ["/og-v2.png"] },
 }
 
 const retainerIncludes = [

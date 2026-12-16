@@ -19,13 +19,13 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     locale: "en",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: OG_ALT }],
+    images: [{ url: "/og-v2.png", width: 1200, height: 630, alt: OG_ALT }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: OG_ALT }],
+    images: [{ url: "/og-v2.png", width: 1200, height: 630, alt: OG_ALT }],
   },
 }
 

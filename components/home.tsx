@@ -582,6 +582,9 @@ function CreditScoringMockup() {
 }
 
 // ─── About Section ───────────────────────────────────────────────────────────
+const LEFT_GROUPS = ["AI and ML", "Backend and data"]
+const RIGHT_GROUPS = ["Design", "Cloud and tools", "Automation"]
+
 const roles = [
   {
     title: "AI Software Engineer",
@@ -762,7 +765,7 @@ function AboutSection() {
           </FadeUp>
 
           {/* Grouped tools */}
-          {groups.map((g, gi) => (
+          {groups.filter(g => LEFT_GROUPS.includes(g.title)).map((g, gi) => (
             <FadeUp key={g.title} delay={0.18 + gi * 0.03}>
               <p className="text-xs font-medium mt-10 mb-4" style={{ color: "#ccc" }}>{g.title}</p>
               <div className="flex flex-wrap gap-2">
@@ -861,6 +864,20 @@ function AboutSection() {
           <FadeUp delay={0.26}>
             <RagExplorer />
           </FadeUp>
+
+          {RIGHT_GROUPS.map(t => groups.find(g => g.title === t)!).map((g, gi) => (
+            <FadeUp key={g.title} delay={0.1 + gi * 0.04}>
+              <p className="text-xs font-medium mb-4" style={{ color: "#ccc" }}>{g.title}</p>
+              <div className="flex flex-wrap gap-2">
+                {g.items.map(item => (
+                  <span key={item} className="text-xs px-3 py-1.5"
+                    style={{ border: "1px solid #1c1d22", color: "#bbb", borderRadius: 3, background: "#050505" }}>
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </FadeUp>
+          ))}
         </div>
       </div>
     </section>
@@ -1802,9 +1819,9 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
             <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, delay: 0.48 }}
               className="text-[17px] leading-[1.68] max-w-[400px] mb-10" style={{ color: "#ccc" }}>
-              AI engineer. I build RAG systems that answer from your documents, with the{" "}
-              <em style={{ color: "#fff", fontFamily: "var(--font-playfair)" }}>full-stack</em>
-              {" "}products around them, and I design the interfaces too.
+              AI engineer and{" "}
+              <em style={{ color: "#fff", fontFamily: "var(--font-playfair)" }}>UI/UX designer</em>
+              . I build RAG systems that answer from your documents, with the full-stack products around them, and I design every interface myself.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.6 }}
