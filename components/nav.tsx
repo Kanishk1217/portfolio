@@ -9,9 +9,19 @@ const LINKS = [
   { label: "Work", href: "/work" },
   { label: "Design", href: "/design" },
   { label: "About", href: "/about" },
-  { label: "Writing", href: "/blog" },
+  { label: "Writing", href: "/writing" },
   { label: "Services", href: "/services" },
 ]
+
+// On the long page, a nav click scrolls to the section and shows a clean path (/about) instead of a hash.
+export function goTo(e: React.MouseEvent<HTMLAnchorElement>, href: string, after?: () => void) {
+  const el = document.getElementById(href.slice(1))
+  if (!el) return
+  e.preventDefault()
+  after?.()
+  el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
+  history.pushState(null, "", href)
+}
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
@@ -50,7 +60,7 @@ export default function Nav() {
 
       <nav aria-label="Primary" className="flex items-center gap-3 lg:gap-7">
         {LINKS.map(l => (
-          <a key={l.label} href={l.href} className={`hidden md:inline ${link}`}>{l.label}</a>
+          <a key={l.label} href={l.href} onClick={e => l.href !== "/services" && goTo(e, l.href)} className={`hidden md:inline ${link}`}>{l.label}</a>
         ))}
         <a
           href="https://github.com/Kanishk1217"
@@ -63,6 +73,7 @@ export default function Nav() {
         </a>
         <Link
           href="/contact"
+          onClick={e => goTo(e, "/contact")}
           className="inline-flex items-center px-3.5 py-1.5 text-[13px] font-medium text-white border border-white/30 hover:bg-white/10 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
           style={{ borderRadius: 3 }}
         >
@@ -86,7 +97,7 @@ export default function Nav() {
           <ul className="flex flex-col">
             {LINKS.map(l => (
               <li key={l.label}>
-                <a href={l.href} onClick={() => setOpen(false)}
+                <a href={l.href} onClick={e => { if (l.href !== "/services") goTo(e, l.href, () => setOpen(false)); else setOpen(false) }}
                   className="block py-3 text-[15px] text-foreground border-b border-border/60 focus-visible:outline-2 focus-visible:outline-white">{l.label}</a>
               </li>
             ))}

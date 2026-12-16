@@ -16,7 +16,7 @@ import { useState, useEffect, useRef } from "react"
 import { Mail, ExternalLink, ArrowRight, Rocket, Sheet, Moon, Sparkles, Split, Globe, FileText, MessageSquare, Type, Code, FileSearch, Clock, Search, Bell, Eye, Plus, Upload, Trash2, Mic, Send, ChevronDown, ThumbsUp, ThumbsDown, Copy, RefreshCw, Building2, Pencil, Check, X, Menu as MenuIcon, ZoomIn } from "lucide-react"
 import { SiGithub, SiPython, SiTypescript, SiPostgresql, SiFastapi, SiReact, SiNextdotjs, SiPytorch, SiScikitlearn, SiDocker, SiFlutter, SiSupabase, SiCloudflare, SiTailwindcss, SiGithubactions, SiNodedotjs } from "react-icons/si"
 import Link from "next/link"
-import Nav from "@/components/nav"
+import Nav, { goTo } from "@/components/nav"
 import ContactForm from "@/components/contact-form"
 import { services as allServices } from "@/lib/services"
 import type { PostMeta } from "@/lib/blog"
@@ -1917,23 +1917,14 @@ export function SiteFooter() {
   )
 }
 
-export function SectionPage({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <MotionConfig reducedMotion="user">
-      <div style={{ color: "#ededed", minHeight: "100vh", background: "#000" }}>
-        <Nav />
-        <main id="main" tabIndex={-1} className="focus:outline-none pt-14">
-          <h1 className="sr-only">{title}</h1>
-          {children}
-        </main>
-        <SiteFooter />
-      </div>
-    </MotionConfig>
-  )
-}
-
-export default function Home({ posts }: { posts: PostMeta[] }) {
+export default function Home({ posts, section }: { posts: PostMeta[]; section?: string }) {
   const heroRef = useRef<HTMLElement>(null)
+  // Clean paths like /about open the one long page scrolled to that section.
+  useEffect(() => {
+    if (!section) return
+    const t = setTimeout(() => document.getElementById(section)?.scrollIntoView({ block: "start" }), 400)
+    return () => clearTimeout(t)
+  }, [section])
   const { scrollY } = useScroll()
   const heroTextY = useTransform(scrollY, [0, 700], [0, -90])
   const heroDashY = useTransform(scrollY, [0, 700], [0, -40])
@@ -1978,12 +1969,12 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.6 }}
               className="flex gap-3 flex-wrap">
-              <a href="/contact"
+              <a href="/contact" onClick={e => goTo(e, "/contact")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium cursor-pointer transition-all duration-200 hover:bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 style={{ background: "#fff", color: "#000", borderRadius: 3 }}>
                 <Mail className="w-3.5 h-3.5" /> Get in touch
               </a>
-              <a href="/work"
+              <a href="/work" onClick={e => goTo(e, "/work")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium transition-all duration-200"
                 style={{ border: "1px solid #1c1d22", color: "#ccc", borderRadius: 3 }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = "#333"; e.currentTarget.style.color = "#ededed" }}
