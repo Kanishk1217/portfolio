@@ -5,8 +5,9 @@ import Nav from "@/components/nav"
 import { ArrowRight } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Writing: Kanishk Pansari",
-  description: "Thoughts on data, engineering, and building things.",
+  title: "Writing: AI Engineering Notes | Kanishk Pansari",
+  description: "Notes from building RAG systems, ML models, apps and automation: what broke, what I changed, and what I would do differently.",
+  alternates: { canonical: "/blog" },
 }
 
 export default function BlogPage() {

@@ -1,0 +1,75 @@
+---
+title: "AI Lab: Writing the Rule Before the Training Data Exists"
+date: "2026-12-16"
+description: "I am learning how AI works by building small versions on one Mac. The first fine-tune has no results yet, so this is about what exists: a dataset builder that refuses rows it cannot trace, a held-out eval set made first, and what the lab has taught me so far."
+tags: ["Python", "Fine-tuning", "LoRA", "Evaluation", "Data Provenance", "Local LLMs"]
+---
+
+The fine-tune has no results. I want that on the page before anything else, because the honest version of this project is a folder of rules and an empty training file.
+
+AI Lab is a personal repository for learning how AI works by building small versions of it on one Mac, an Apple M5 with 24 GB. The goal in the README is to understand the whole path, from machine learning to deep learning to a language model, with an AI assistant doing most of the typing while I decide what to build, what could break and what to do next. This post is about one corner of it: the pipeline that will feed a small LoRA tune of a local qwen model, and the rule that pipeline enforces.
+
+---
+
+## The Rule
+
+Fine-tuning data has a legal and practical problem that tutorials skip. Terms of service from the big model providers forbid using their output to train competing models. The lab's assistant is one of those models, and it writes a lot of my notes, lessons, summaries and code. So the rule, verified and dated 2026-12-09 in the repo, is simple: no model output from another provider goes into training data. Not lessons, not notes, not summaries, not code the assistant wrote.
+
+A rule like that is useless if it lives in a README. It has to be something the build fails on. `finetune/build_dataset.py` carries a provenance field on every row, and it accepts exactly four kinds:
+
+- `user-rating`: my thumbs up or down on items in the daily digest
+- `user-written`: text I wrote myself
+- `tool-verified`: a label from a tool, such as a test or a gate passing or failing
+- `public:<license>`: a public dataset with a permissive license, with the license stored on the row
+
+Anything else raises an error. Rows from any other provenance are refused, never skipped quietly, and "quietly" is the design decision. A builder that drops bad rows and carries on would produce a clean-looking file from a contaminated pipeline, and I would never know.
+
+---
+
+## One Bad Row Stops Everything
+
+The test file is 28 lines and written to be hostile. It feeds the validator provenance strings naming another model, a distilled model, a bare `public:`, and an empty string, and expects a refusal each time. `public:` with nothing after it matters, because a public source with no license recorded is as untraceable as no source. An empty completion is refused too.
+
+Then comes the test I care about most. It builds a dataset from two rows, one good and one labelled as model-generated, and asserts that the whole build fails. One bad row anywhere stops the build. It does not produce a file with the bad row removed. That is a deliberate choice: if contamination reaches the builder, something upstream is wrong, and I want to know about it rather than have it filtered out of sight.
+
+I should be straight about the limit here. The check validates a label, not the truth behind it. If I tagged a row `user-written` when it was not, the builder would accept it. The rule is enforced at the boundary I control, and after that it depends on me being honest at the point of entry. The code can refuse a row that admits where it came from. It cannot know where it came from.
+
+---
+
+## The Eval Set Comes First
+
+The README's order of work puts the held-out eval set before collection, before training, before everything. The reason is that a tuned model only means something against a measurement you fixed in advance. If I train first and decide how to judge it afterwards, I will find a way to say it worked.
+
+The split is deterministic. The builder hashes the prompt with SHA-256 and sends a row to eval when the hash modulo 8 is zero, so about one row in eight is held out. The same row always lands in the same split, which means rerunning the build cannot leak an eval row into training. A test checks that the split is stable and that 200 synthetic rows give between 10 and 45 eval rows. Expected is about 25, so the band is wide on purpose.
+
+The arithmetic also tells me something uncomfortable. The target is 300 rows. One in eight of 300 is about 37 held-out examples. That is a small eval set, and a small eval set gives a noisy verdict. The final rule in the README, keep the tune only if it beats the base model on the eval set, will need a margin I can trust at that size. I do not have that margin worked out yet.
+
+---
+
+## Where the Data Is Today
+
+The first source is my own ratings. Each thumb on a digest item becomes one row shaped like a question, "Is this relevant to my AI learning lab?", with the item's name and summary, and the answer is yes or no.
+
+The honest status is in the README: ratings so far are 0 of 300. `finetune/data/train.jsonl` and `eval.jsonl` both exist and both are empty. The builder prints progress toward the target and tells me how many more rows it needs. Training speed and whether a LoRA tune fits on this Mac are marked UNVERIFIED in the repo, because I have not measured either. There is nothing here to show a result from, and I would rather say so than hint at one.
+
+There is a second problem I have not solved. A yes or no on feed items is a narrow task. Beating the base model on 37 rows of that would not tell me much about anything harder.
+
+---
+
+## What the Lab Has Taught Me So Far
+
+The curriculum is nine rungs in a fixed order, from a neural net by hand through tokenizers, a tiny language model, inference speed, mixture of experts, quantization, scaling, post-training and serving. The daily feed never decides what I learn next. Rung 1 is still marked next, while rungs 4 and 5 were started early because a trending model raised a question.
+
+That question produced the most useful note in the journal. A newly released mixture-of-experts model claimed to run a 35B model at 80 tokens per second on 8 GB. I called the claim hype. That was reasoning, not a check, and the journal records it as a mistake. Then I measured. Dense qwen3 8B on this machine decoded at about 24 tokens per second, which works out to roughly 125 GB/s of effective memory bandwidth. A small dense model decoded at 66.7 tokens per second and a small mixture-of-experts model with more total parameters decoded at 154.8, which is 2.32 times faster while using 1.2 times the memory. The mechanism is that speed follows the bytes read per token and memory follows the bytes stored. The GPU working-memory limit on this machine is 19.1 GB, not 24.
+
+I also got a size wrong. I computed 34B from the model's config file, but the weight files stored 56.8B, because the config does not list about 21B of embedding tables. Read tensor shapes, not configs.
+
+Those findings, and the corrections to them, go into `knowledge/lessons.jsonl`, which holds 58 lessons, each with a claim, a reason, a source and a status: observed, from-paper or unverified. A session starts by retrieving the lessons that match the task. Two of them shaped the dataset test: a test must be able to fail, so break the code on purpose and confirm it goes red, and a check that cannot run must be recorded as skipped, never as clean.
+
+---
+
+## What This Is and Is Not
+
+There is a limit the README states and I keep repeating, because it is easy to forget. The lab's assistant and the local qwen model do not learn from any of this in the sense of changing weights. They retrieve stored lessons. That is useful, and it is not training. The fine-tune is the first place in the project where weights would actually change, which is exactly why the data rule had to exist before the data did.
+
+What is built: a validator that refuses untraceable rows, a deterministic split, a test that makes one contaminated row fatal, and an empty dataset waiting on ratings I have not given. What is not: any training run, any eval number, any claim that tuning helps. When there are results, they get their own post.

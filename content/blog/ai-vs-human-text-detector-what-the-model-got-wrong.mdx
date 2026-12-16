@@ -1,0 +1,82 @@
+---
+title: "AI vs Human Text Detector: The 98% Score That Broke Real Use"
+date: "2026-07-20"
+description: "A RoBERTa detector scored 99.98% on held-out data. Adding a second dataset pushed one benchmark to about 98% and made the model call clean human writing AI. Here is what happened, and what I built so the app admits when it does not know."
+tags: ["Python", "PyTorch", "RoBERTa", "Hugging Face", "Captum", "Streamlit", "FastAPI"]
+---
+
+The first model scored **99.98% accuracy** on 5,000 held-out pairs. The second experiment scored about 98% on a different benchmark. The second one was worse, and the gap between those two numbers is the whole project.
+
+This was a course project at my engineering college: fine-tune `roberta-base` to classify text as AI-generated or human-written, then wrap it in an app that shows its reasoning instead of a bare verdict. The model trained fine. What I did not expect was that the hard part would be deciding which number to believe.
+
+---
+
+## The Setup
+
+The training data comes from `dmitva/human_ai_generated_text` on Hugging Face. Each row pairs a human-written text with an AI-written one for the same instruction. My `prepare_data.py` streams it, cleans it, drops duplicates, balances the two classes and subsamples to 15,000 pairs by default. Flattening the pairs gives a naturally balanced set where both sides are clean, well-formed prose.
+
+Training is plain: `roberta-base`, max length 256 tokens, learning rate 2e-5, batch size 16, weight decay 0.01, three epochs with early stopping, keeping the best checkpoint by F1. Dynamic padding pads each batch to its own longest sequence instead of padding everything to 256, which the README credits with cutting training time significantly. On an Apple Silicon Mac the default run takes roughly an hour.
+
+On 5,000 unseen pairs the result was 99.98% accuracy and an F1 of 0.9998. I should be honest about what that number is. It is a score on the same distribution the model trained on, with the same generator style and the same cleaning. It tells you the model learned the dataset. It does not tell you the model can detect AI text.
+
+---
+
+## The Dataset That Made Things Worse
+
+I wanted the model to generalise, so I tried a second dataset, `andythetechnerd03/AI-human-text`, alongside the first. The score on that dataset's own test set went to about 98%. That looked like progress.
+
+Then I fed the model ordinary human writing: clean, punctuated, properly capitalised. It called nearly all of it AI.
+
+The cause was in the data, not the model. In that second dataset the human samples are lowercased and have no punctuation. Every human example looked messy and every AI example looked tidy, so the model learned a shortcut: tidy text is AI. It was a perfectly good rule for that benchmark and a terrible rule for people who use commas.
+
+I dropped it. The shipped model is trained on the first dataset only. I kept the second one as a probe, not as training data: `prepare_data.py` writes it to `essays_test.csv`, and `eval_ood.py` scores any saved model against any labelled CSV so the out-of-distribution check is one command instead of a memory.
+
+The lesson I wrote in the README is the one I would repeat here. More data raised a metric and hurt reality, because the added data carried an artifact. A higher number on a benchmark only means something if you know what the benchmark is actually measuring.
+
+---
+
+## What I Could Not Claim
+
+The README says the model generalises to casual human text such as informal notes, chat and Reddit-style posts. That is an observation from trying examples, not a measurement. The repo has no labelled casual-text test set, so there is no number behind that sentence, and I would not put one on it.
+
+The README also says detection of text from a brand-new generator is harder than any single benchmark suggests. That is a limit I could name but not measure. The data pairs a human with one family of AI writers per instruction. I have no evidence about how the model behaves on text from a generator it has never seen, and the repo does not contain that test.
+
+Other limits are plain. Accuracy drops on very short texts. The model can flag AI text but cannot say which tool produced it. And it will age: performance depends on the training data and degrades as generation models change, so periodic retraining is part of owning a detector.
+
+---
+
+## Building an App That Can Say "I Am Not Sure"
+
+Once I stopped trusting the headline number, the app had to behave differently. A classifier that always returns a label is lying whenever it is unsure, so I added three guards in `detector.py`.
+
+**Calibration.** Probabilities are temperature-scaled, with the temperature fitted on held-out logits. The fitted value came out at 1.003, so the model was already close to calibrated and the scaling barely changes anything. I kept it anyway, and committed `calibration.json` so the app applies it even when the model is not on disk.
+
+**An uncertain band.** If the calibrated confidence is below 60%, the app reports "Uncertain" instead of forcing a label.
+
+**A short-text gate.** Inputs under 15 words are flagged as too short to judge reliably. Both thresholds are constants at the top of the file, so they are visible decisions and not buried defaults.
+
+Long documents are a separate problem. RoBERTa takes 256 tokens, so the detector splits text into overlapping windows with a stride of 32 and combines the per-window probabilities, weighting each by how many real tokens it holds. A short trailing window does not get a vote equal to a full one.
+
+---
+
+## Showing Why
+
+A verdict with no reasoning is hard to argue with and hard to trust, so the app explains itself. It computes Integrated Gradients with Captum against the predicted class, using the word embeddings as the layer and the pad token as the baseline, with 40 steps. Subword tokens are merged back into whole words and each word is shaded by how strongly it supported the call.
+
+If a model leans on punctuation and capitalisation as its reason, that is a prompt to ask whether it is reading style or substance. I would not oversell the method. The README says it plainly: attributions are an indicator of model reasoning, not a guarantee. They also only cover the first 256 tokens, so on a long document the highlighting shows part of the input.
+
+---
+
+## Shipping It
+
+There are two front ends. A Streamlit app is the one I deployed, since Streamlit Community Cloud is free and has enough memory for `roberta-base`. A FastAPI backend (`serve.py`) with a hand-written HTML, CSS and JS front end sits alongside it for local use or a Docker host. Input is capped at 50,000 characters.
+
+The trained model is about 500 MB and does not live in the repo. It is published on the Hugging Face Hub, and `detector.py` falls back to it when no local model directory exists. That is how a fresh cloud build runs with no secrets and no manual file copying. Render needs a 2 GB instance because the 512 MB tiers run out of memory on PyTorch, and Docker Spaces on Hugging Face need a paid plan, so I did not pretend those were free options.
+
+---
+
+## What It Taught Me
+
+I went in thinking the job was to push accuracy up. I came out thinking the job was to find out what the accuracy was measuring. The 99.98% came from a clean, paired, single-source dataset. The 98% came from a benchmark with an artifact the model exploited. Neither one answers the question a user actually asks, which is whether this particular paragraph was written by a machine.
+
+So the repo ships a model I can describe honestly: strong on the distribution it saw, guarded against short and ambiguous input, explicit about what it cannot do, and accompanied by the benchmark that proved how easily a score can mislead. The next thing I would build is a small, hand-labelled set of recent human and AI text from several generators, because that is the only test that would tell me if any of this holds outside the dataset.

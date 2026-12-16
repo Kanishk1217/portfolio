@@ -1,0 +1,76 @@
+---
+title: "RAG Mastery: The Bug That Made a Source Disappear"
+date: "2026-08-22"
+description: "I built a RAG library from raw libraries only, no LangChain, no LlamaIndex. Then I wrote the tests a due-diligence app needs and found two bugs in the code I had called working: retrieval that threw away its sources, and a keyword search that could not find 'clause 9.4'."
+tags: ["Python", "RAG", "BM25", "FAISS", "Evaluation", "Information Retrieval"]
+---
+
+I had a retriever that returned good text and no way to say where the text came from. It passed every demo. It would have failed the first real question a lawyer asked.
+
+RAG Mastery is one repository with two parts. `ragcore` is a composable RAG library built from raw libraries only: sentence-transformers, faiss-cpu, rank-bm25, spaCy, networkx and similar. No LangChain, no LlamaIndex. The `app` is a due-diligence system for M&A: upload a data room of contracts, ask a question, get a cited answer. The curriculum has nine levels, from basic RAG to production hardening.
+
+I should be plain about where it stands. The repo has ten `ragcore` modules covering the first two levels: a PDF loader, a fixed-size chunker, an embedder, a FAISS store with multi-tenancy, BM25, SPLADE, hybrid retrieval with reciprocal rank fusion, multi-vector routing and a cross-encoder reranker. There is a 65-chapter textbook. The `app` folder is an empty scaffold. Its route files have zero lines in them. The later levels are not built. This post is about the part that exists, and what testing it showed me.
+
+---
+
+## The Two-Way Rule
+
+Every concept in the repo is implemented twice in the same file, permanently. One version is labelled `# LEARNING IMPLEMENTATION`: raw Python, explicit loops, visible maths. The other is labelled `# PRODUCTION IMPLEMENTATION`: the best library call that does the same job.
+
+The rule forces understanding. If I can write BM25 scoring as a loop over term frequencies, I know what the library is doing when it returns a number. It also keeps a defect in the learning version visible next to its fix instead of quietly overwriting it.
+
+---
+
+## Building the Ruler Before the Product
+
+Before touching the app I built the thing that would judge it. That meant a synthetic data room and a gold question set.
+
+The data room is nine interlinked documents, 8,470 words in total: a share purchase agreement, a disclosure schedule, a side letter, privileged board minutes, two employment agreements, a supply agreement, a lease and a facility agreement. The facts are deliberately consistent across documents, so a multi-hop question has a real answer that spans files. It is synthetic on purpose, and the gitignore excludes any real client documents.
+
+The gold set has 24 questions in five categories: 6 exact citations, 5 paraphrases, 5 multi-hop, 5 near-miss and 3 absent. The last two matter most. An absent question has no answer anywhere in the data room, and the correct response is to say so. A near-miss is a wrong-subject trap. "What is the buyer's indemnity cap?" sounds answerable, but only the seller has a cap. I probed a local qwen3 model with a naive prompt and it answered that question confidently and wrongly. It took the seller's figure, relabelled it as the buyer's, and attached a legitimate-looking citation. That is the failure the category exists to catch, and a test set made only of easy lookups would never show it.
+
+One design choice mattered. Gold answers are not keyed on chunk ids. They are keyed on a document name plus a verbatim span of text, and resolved to chunk ids at evaluation time. If I had used chunk ids directly, the first change to chunk size would have silently broken every answer key, and the resulting zero scores would have looked like a retrieval regression. A broken ruler reads exactly like a broken model. The loader also checks every span against the corpus when it loads, so a typo fails loudly instead of scoring zero forever.
+
+---
+
+## Defect One: Retrieval Threw Away Its Sources
+
+With the ruler in place I wrote tests for the retrieval path, and they exposed something I had missed while building it.
+
+`HybridRetriever.search()` fused results from the vector and BM25 retrievers using reciprocal rank fusion, and it fused on the text string. It returned `{text, score}` and nothing else. Chunk id, source document and character offsets were gone.
+
+That is bad for a citation system for an obvious reason: you cannot cite a chunk you cannot locate. It was also wrong in a way that throws no error. If an agreement and its side letter both contain an identical clause, fusing on text treats them as one result. A source disappears and nothing tells you. In a data room, a clause repeated between an agreement and its side letter is normal, not a corner case.
+
+The fix was additive. I added a `Retrieved` record that carries a stable, content-derived chunk id, the text, the score, the metadata and per-stage component scores. `HybridRetriever.retrieve()` now fuses on chunk id. The cross-encoder gained `rerank_records()`, which reorders results without severing their identity and keeps the stage-one score instead of overwriting it. The invariant I wrote into the module is that a result must let you render a full citation with no second lookup.
+
+I left `search()` and `rerank()` alone. The 65 textbook chapters document those signatures, and the learning version is supposed to be the simple one. A slow test, one that loads real models, proves both halves: `search()` loses a source and `retrieve()` does not. 
+
+---
+
+## Defect Two: BM25 Could Not Find "9.4"
+
+The second bug was almost funny. BM25 exists to win exact-lookup queries, and it scored zero on them.
+
+The learning tokenizer splits on whitespace and nothing else. A contract says "under clause 9.4, the Seller". That tokenizes to `9.4,` with the comma attached. A user asking "what does clause 9.4 say" produces `9.4`. The two tokens never match, so a keyword engine returns nothing for the query it was built for. In legal text the query is often a clause number or a case number, and exact matching is the whole point.
+
+I wrote `tokenize_legal()`. It keeps clause numbers, case numbers, company numbers and bracketed sub-clauses like `4.2(b)` as single tokens, strips punctuation that only sits against a token, and normalizes thousands separators so `4,800,000` and `4800000` are the same token rather than two that can never match. `BM25Retriever` now takes an injectable tokenizer and defaults to the documented one, so the textbook stays true and the application opts into the fix.
+
+---
+
+## A Trap I Found While Testing the Fix
+
+While writing the BM25 tests I hit something that made my first tests misleading. With the ATIRE IDF variant, a term that appears in exactly half the corpus has an IDF of zero. A term in more than half the corpus has a negative IDF. On a small test corpus, which is what unit tests use, a matching term can lower a document's score.
+
+The code was not broken. The formula behaves that way, and small corpora make it visible. I pinned the behaviour in a test so nobody chases it later. It also changes how retrieval tests have to be written: the test corpus must be large enough that the statistics mean something, or the test measures the formula and not the retriever.
+
+---
+
+## What Both Bugs Had in Common
+
+The code ran and returned plausible output. Neither bug raised an exception. One dropped information quietly and the other missed matches quietly. I only found them because I had a gold set with verbatim spans and asked questions the retriever could not bluff.
+
+The ordering mattered. Building the ruler first meant I found these bugs as failing tests, not as a user complaint that a citation pointed to the wrong file.
+
+What is still open is large. The agents, the knowledge graph, the evaluators beyond the gold-set loader, the security layer and the whole application are not built, and I have no end-to-end accuracy number to report. The commit history has three commits: a baseline, the data room with its gold set, and this retrieval fix. Most tests run without loading a model. Three load real models and are marked slow.
+
+---

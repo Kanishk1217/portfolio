@@ -1,0 +1,70 @@
+---
+title: "Outreach Desk: Eleven Checks, One Approval Gate, and a Mail That Cannot Send Twice"
+date: "2026-12-15"
+description: "A personal one-to-one outreach tool that drafts, checks, caps and sends from my own mailbox. The rules that keep it honest, the crash bug I fixed by writing one word to the database early, and the approval decision I changed my mind on."
+tags: ["Python", "SQLite", "React", "Email Automation", "Gmail", "Testing"]
+---
+
+The most valuable line in Outreach Desk is a single database write that sits just above the line that sends the email. It sets the message state to `sending` and commits, and only then does the SMTP call happen. The comment next to it says why: if the process dies after the mail leaves, the message must never be picked up and sent a second time.
+
+Outreach Desk is a personal tool for one-to-one outreach: finding small businesses and job postings, drafting a plain message for each, checking it against rules, sending within a daily limit from my own Gmail, and reading replies. It is a Python backend with a SQLite file, a React dashboard, and a Mac runner that wakes on a schedule. It is private on purpose. This post is about the parts that stop it from doing damage.
+
+---
+
+## The Checker Is the Product
+
+I started with the message engine and the checker in the same commit, before any sender existed. The architecture doc is blunt about why: one false sentence about a business hurts my name more than a hundred good mails help it.
+
+The fact sheet is a single JSON file listing every claim the system may make: links, allowed numbers, banned names, banned phrases, the opt-out line, a 125 word limit. Messages are generated from it and nothing else. Then eleven rules run on every message: the lead is verified, a published contact route exists, the address is not on the suppression list, the opt-out line is present, there is no long dash, the length is within the limit, no banned phrase, no banned name, every link is on the fact sheet or is the lead's own site, every number is backed by the fact sheet or the lead record, and the observation in the mail matches the lead's recorded fit reason.
+
+The number rule is the one I like most. Any digit in the body that is not in the allowed list or in the lead's own data fails the message. If it is not traceable, it does not go out, and a failed message goes to a review pile with the reasons attached.
+
+The checker runs again at send time. An edit or a new suppression can land between approval and sending, so the sender re-runs the same rules and pulls the message back to review if anything fails. Approval is a decision about one moment, and the sender does not trust it later.
+
+---
+
+## Dry Run Until I Say Otherwise
+
+Every send is a dry run until Gmail credentials are configured and `OUTREACH_LIVE=1` is set. The sender has a daily allowance that is the lowest of three numbers: the setting I chose, a warm-up ramp that starts at 5 a day for the first three days, then 10, then 20, then 40, and a hard maximum of 50 that no setting can exceed. Sends are spaced 45 to 120 seconds apart.
+
+There is also a bounce guard. If more than 5 percent of the last 30 sends bounced, and there are at least 20 sends to judge by, sending pauses and says why. Before a lead becomes a mail at all, a check confirms its domain can receive mail, an MX record or an address record as the fallback, so the dead domains that cause most bounces never reach the sender. It cannot prove a mailbox exists.
+
+Opens are not measured, on purpose: tracking pixels hurt deliverability.
+
+---
+
+## The Bug I Could Not See Without a Crash Test
+
+Here is how the double send was possible. The sender picked approved messages, sent each one, then updated its state. If the process was killed after the SMTP call returned and before the state update, the message was still `approved` the next morning and would be sent again. To a real recipient that is a duplicate mail from a person who is supposed to be careful.
+
+The fix was the early write, and the same pattern now guards job applications. The test that proves it is the kind I would write again: a fake transport that sends and then raises a `KeyboardInterrupt`, simulating a kill at the worst moment. After the crash the test asserts that exactly one message is stuck in `sending`. It then runs the sender again with a fresh transport and asserts that only the second message goes out.
+
+This is at-most-once delivery, and it has a price. A message that crashes before the SMTP call also stays in `sending` and is never retried by itself. I chose a skipped mail over a repeated one.
+
+The same commit fixed two smaller problems from the same family. The mailbox sync was holding a write transaction open while waiting on the mail server, which blocked the morning prep that sends from the same SQLite file, so it now commits between fetches. And a shell lock now makes a slow run cause the next scheduled run to skip, rather than pile up on the database. The lock is a directory made with `mkdir`, which is atomic, and a lock older than 90 minutes is treated as dead.
+
+---
+
+## Things That Broke in Smaller Ways
+
+The sync job originally used launchd's `StartInterval` of 900 seconds. The commit that replaced it says it plainly: it did not fire reliably. It now uses calendar times at minutes 0, 15, 30 and 45. I do not know the root cause and I am not going to invent one.
+
+A reply classifier missed an opt-out because the word `unsubscribe` was only in the subject line, and the body was an automated Gmail notice. Classification now reads the subject too, and a test pins both directions: that subject alone is an opt-out, and that a normal reply with a similar subject is still a reply.
+
+The IMAP client got a 60 second timeout, and when Gmail drops the connection mid-fetch the loop keeps what it read and stops, so the next run continues.
+
+On the job side, a freshness check reads each posting before I apply and marks it live, closed or unknown. A failed fetch means unknown, never closed. Postings that state three or more years of experience are marked too senior and skipped, because the resume cannot truthfully fill them. Applications draw only on an approved resume source: tailoring may select and order approved lines, and a claim guard rejects anything else.
+
+---
+
+## Where I Changed My Mind
+
+The first version was approval-first without exception. Auto-approval existed, but only for templates that made no claim about the recipient. Anything citing an observation about a business's site waited for a person.
+
+On 8 December I changed that, and the docstring records the decision. With Autopilot on, every draft that passes all eleven rules is approved without a tap, including mails that state a fact read from the business's own site. My reasoning was that the checker already traces every claim and runs again at send time. The setting is still off by default, and the dashboard still has the full approval flow: every message in full, bulk approve tied to a digest of what was shown, so an edited message cannot be approved in a batch by accident, and a one-at-a-time mode for the phone.
+
+I am not certain this was the right call. It moves the risk from my attention to the quality of the rules. The 259 backend tests pass when I run them, and a security review earlier in the project fixed eight real findings, including a server-side request forgery path in the link fetching and a header injection in reply headers, each with a test that fails if the protection is removed. None of that tells me whether the rules catch the sentence I have not thought of. That is the limit of this design.
+
+The lead miner follows the same restraint. It reads public pages only, respects robots.txt, waits between requests to one host, and takes one checkable observation from the site. No observation, no public email, no working mail server: no lead. It runs under a time budget and a daily cap.
+
+The repo has no reply numbers I can quote, so I will not quote any.

@@ -1,0 +1,71 @@
+---
+title: "Parity: An Expense App for Nine Friends Where the AI Never Does the Maths"
+date: "2026-11-07"
+description: "I built a private expense-splitting app for nine friends. The AI reads bills and proposes changes, but code does every calculation and a person confirms every write. Here is the security review that failed 39 of 51 tests on day one, the money bugs I found, and what the bill scanner actually scores."
+tags: ["Next.js", "Supabase", "Postgres RLS", "Cloudflare Workers", "LLM", "Testing"]
+---
+
+The first security test run against Parity's original database failed 39 of 51 tests. That was the point. I wrote each test first, as an exploit, and ran it against the three migrations I had already shipped. Every failure was a real hole.
+
+Parity is a private expense app for a closed group of nine friends. It shows each person what they owe and are owed across every group, with every number traceable to the expenses and payments behind it. You can add an expense by photographing a bill, describing it in plain words, typing it, or uploading a PDF, Excel or CSV file. An assistant called Penny answers questions from your real data and proposes changes as cards you confirm. It runs on free tiers: Supabase, Cloudflare Workers, Gemini and Mistral.
+
+There is no custom server holding state. The browser talks to Supabase, and row level security and guarded database functions decide who can see or change what. That sounds like a safe design. It is only as safe as every policy you wrote.
+
+---
+
+## 39 of 51
+
+The review used two attacker models: a signed-in user who is not in the victim's group and calls the API directly, and a malicious member of the victim's group. The findings were ranked, and the top ones were not subtle.
+
+`merge_people` let any user force another user into their group. Create a group, add a placeholder contact, merge it into the victim. The victim becomes a member, and the attacker can read their profile and payment ID and book debts in their name. The fix scopes the merge to groups the real person already belongs to.
+
+`claim_person` leaked more than it should. If a contact lived in a public flat group and a private group, claiming them in the flat group moved them in both, and the claimer got read access to the private one. Now the merge touches only the group passed in, and the group is notified.
+
+The notifications table had no check on updates. A user could rewrite `user_id` and `kind` and push a forged "X requested money" message into anyone's inbox. Now an authenticated user may update only `read_at`.
+
+One oversized expense could break a whole group. Only `total > 0` was checked, so two expenses of around 4.6e18 paise overflowed the balance sum and made every balance query for that group error for every member. Totals are now capped at 1e11 paise, one billion rupees, far below the 2^53 limit where JavaScript loses precision.
+
+Negative shares could hide a large debt. A total of 1000 with shares of negative nine million and positive nine million balances at commit and looks tiny on screen. Shares must now be between zero and the cap.
+
+Invite codes were 40 bits from a non-cryptographic hash, and the join function was callable without signing in, so it doubled as a guessing oracle. Codes are now 24 hex characters from a UUID, set by a trigger so a client cannot pick a weak one, and anonymous access is revoked.
+
+With the hardening migration, all of them pass. The repo documents 243 tests at that point.
+
+The report is also honest about what it did not close: some findings needed changes in app files I was not allowed to touch in that pass. I wrote it on 2026-10-11 and have not re-verified every open item against the final code, so read its status lines as that day's state.
+
+---
+
+## The AI reads, the code counts
+
+The rule that shaped everything after: the model interprets, and code calculates. All money is whole paise, never decimals. Splits use the largest remainder method, so 100.00 across three people is 33.34, 33.33, 33.33. Balances are never stored. They are derived from expenses and confirmed payments. An expense cannot be saved unless payers, shares and total agree to the paisa, checked in the app and again by the database at commit.
+
+The assistant resolves names, not ids. The model writes "Vansh", and code maps it to a person, rejecting ambiguous or unknown names rather than guessing. It cannot record a debt from words alone: the card stays locked until you attach a bill or payment screenshot, and the amount in the file is compared to the claim to the paisa. It never writes anything by itself.
+
+A separate math review turned up 36 numbered bugs in the money code. A few that I would not have predicted:
+
+Sums used plain `+`, which rounds silently past 2^53. Payers of 2^53 minus 1 and 1 against shares of 2^53 minus 1 and 2 passed validation, because the second total rounded to the first. Sums now use BigInt and throw if the result is not a safe integer.
+
+Greedy debt simplification is not minimal. Six people with balances 6, 8, minus 14, 4, 9, minus 13 form two independent zero-sum groups that settle in four payments. Greedy gave five. For up to 12 people the code now finds the zero-sum groups exactly with a subset search. Above 12 it falls back to greedy, and the function comment says so.
+
+Time zones moved real money between months. A payment confirmed at 00:30 IST on 1 October is 19:00 UTC on 30 September, so the statement filed it under September, including September's closing balance. Settlement days are now computed in India time with integer arithmetic.
+
+Each bug had a failing test written first. I also wrote a mutation checker that plants bugs to see whether the tests notice. That exists because green tests are cheap.
+
+---
+
+## What the bill scanner scores
+
+I measured the scanner on 40 synthetic bills, generated from a seeded script, where every expected result reconciles to the paisa. A bill counts as perfect only if every item, every charge and the printed total are exact.
+
+Before tuning, the vision model got 45 percent of bills perfect. After prompt changes it got 87.5. The worst failure was a cab bill where the model dropped the decimal point and read 50.00 as 5000. The reconciliation check caught it, but a hundredfold error is still wrong. Cab and utility fares were being filed as charges. Fixes were prompt rules with a worked example, plus code that flips the sign of one round-off line when that makes the bill add up exactly.
+
+Then I added on-device reading with Tesseract, so most photos never leave the phone. A quality gate accepts the device read only when the bill reconciles to the printed total exactly, and otherwise sends it to Mistral. On all 40 bills the gated path scored 97.5 percent, against 87.5 for vision alone. On the 10 held-out bills it accepted 40 percent on device, with no wrong accepts.
+
+There are limits I should say plainly. The bills are synthetic and clean. The docs say real crumpled paper photos will be accepted less often. Delivery app screenshots mostly escalate to the vision model because the rupee sign next to small numbers confuses the OCR; only 14 percent of quick-commerce bills were accepted on device. The 97.5 beats vision alone partly because the device gets some bills right that vision gets wrong, and escalated bills reuse a saved vision result. 
+---
+
+## What I would tell myself earlier
+
+Writing the exploit as a test before the fix is slow and worth it. Seeing 39 reds against code I believed was fine changed how I read every policy I wrote afterwards.
+
+A closed group of nine is no excuse for loose rules, because anyone holding the publishable key can call the database directly.

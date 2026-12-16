@@ -9,14 +9,16 @@ import {
   useMotionValueEvent,
   useTransform,
   MotionConfig,
+  useReducedMotion,
   type MotionValue,
 } from "framer-motion"
 import { useState, useEffect, useRef } from "react"
-import { Mail, ExternalLink, ArrowRight, Rocket } from "lucide-react"
-import { SiGithub, SiPython, SiTypescript, SiPostgresql, SiFastapi, SiReact, SiNextdotjs, SiPytorch, SiScikitlearn, SiDocker } from "react-icons/si"
+import { Mail, ExternalLink, ArrowRight, Rocket, Sheet, Moon, Sparkles, Split, Globe, FileText, MessageSquare, Type, Code, FileSearch, Clock, Search, Bell, Eye, Plus, Upload, Trash2, Mic, Send, ChevronDown, Building2, Pencil, Check, X, Menu as MenuIcon, ZoomIn } from "lucide-react"
+import { SiGithub, SiPython, SiTypescript, SiPostgresql, SiFastapi, SiReact, SiNextdotjs, SiPytorch, SiScikitlearn, SiDocker, SiFlutter, SiSupabase, SiCloudflare, SiTailwindcss, SiGithubactions, SiNodedotjs } from "react-icons/si"
 import Link from "next/link"
 import Nav from "@/components/nav"
 import ContactForm from "@/components/contact-form"
+import { services as allServices } from "@/lib/services"
 import type { PostMeta } from "@/lib/blog"
 import dynamic from "next/dynamic"
 const BackgroundScene = dynamic(() => import("@/components/background-scene"), { ssr: false })
@@ -580,42 +582,47 @@ function AboutSection() {
   const stack = [
     { name: "Python", Icon: SiPython },
     { name: "TypeScript", Icon: SiTypescript },
-    { name: "PostgreSQL", Icon: SiPostgresql },
     { name: "FastAPI", Icon: SiFastapi },
-    { name: "React 19", Icon: SiReact },
+    { name: "React", Icon: SiReact },
     { name: "Next.js", Icon: SiNextdotjs },
+    { name: "Node.js", Icon: SiNodedotjs },
+    { name: "PostgreSQL", Icon: SiPostgresql },
+    { name: "Flutter", Icon: SiFlutter },
     { name: "PyTorch", Icon: SiPytorch },
     { name: "scikit-learn", Icon: SiScikitlearn },
     { name: "Docker", Icon: SiDocker },
+    { name: "Cloudflare", Icon: SiCloudflare },
   ]
+  // Levels are judged against shipped work: production systems score highest.
   const skills = [
-    { name: "Python & Data Analysis", pct: 88 },
-    { name: "Machine Learning", pct: 72 },
-    { name: "SQL & Databases", pct: 82 },
-    { name: "Data Visualization", pct: 80 },
-    { name: "React + TypeScript", pct: 70 },
-    { name: "FastAPI & Backends", pct: 74 },
+    { name: "Python", pct: 92 },
+    { name: "RAG and retrieval (citations, BM25, pgvector)", pct: 88 },
+    { name: "FastAPI and backends", pct: 86 },
+    { name: "TypeScript, React and Next.js", pct: 84 },
+    { name: "SQL and PostgreSQL", pct: 84 },
+    { name: "Machine learning (XGBoost, PyTorch)", pct: 80 },
+    { name: "Automation (make.com, n8n, Apps Script)", pct: 82 },
+    { name: "AWS (Lambda, S3, Bedrock)", pct: 76 },
+    { name: "Flutter and mobile", pct: 72 },
+    { name: "Docker and CI", pct: 70 },
   ]
   const edu = [
     { title: "Computer Science Engineering (AI-ML)", sub: "New L J Institute of Engineering & Technology · Ahmedabad", meta: "4th Year", year: "2023 – Present" },
     { title: "Engineering Plus: Python & Data Science", sub: "New LJ Institute · Certified", meta: "Completed", year: "2024" },
   ]
   const interests = ["Problem Solving", "Data Analysis", "Karate · Black Belt", "Japanese", "AI & ML"]
-  const mlEngineering = [
-    "Model calibration", "Threshold tuning", "Fairness auditing",
-    "Drift monitoring (PSI)", "Cross-population testing", "Model governance",
-  ]
-  const platforms = [
-    "Plaid API", "Supabase", "Brevo", "Cloudflare Pages", "Render",
-    "GitHub Actions", "Tailwind CSS", "Pandas", "n8n", "make.com",
-    "Apps Script · Gmail + Sheets",
+  const groups = [
+    { title: "AI and ML", items: ["RAG", "Embeddings", "pgvector", "BM25", "Citations and grounding", "XGBoost", "LSTM", "SHAP", "Model calibration", "Fairness auditing", "Drift monitoring (PSI)", "Model governance"] },
+    { title: "Backend and data", items: ["Node.js and Express", "Supabase", "Stripe", "Razorpay", "Plaid API", "Brevo", "API auth and rate limiting", "Pandas"] },
+    { title: "Cloud and tools", items: ["AWS Lambda", "S3", "Bedrock", "CloudWatch", "Cloudflare", "Vercel", "Render", "GitHub Actions", "Tailwind CSS", "Figma"] },
+    { title: "Automation", items: ["make.com", "n8n", "Apps Script (Gmail and Sheets)", "LinkedIn content pipelines"] },
   ]
 
   return (
-    <section className="max-w-[1200px] mx-auto px-8 py-28">
+    <section id="about" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
       <div className="grid grid-cols-1 lg:grid-cols-[58fr_42fr] gap-16 lg:gap-24">
 
-        {/* Left — bio + stack + skill bars */}
+        {/* Left : bio + stack + skill bars */}
         <div>
           <FadeUp>
             <p className="text-xs font-medium mb-8" style={{ color: "#ccc" }}>About</p>
@@ -627,21 +634,20 @@ function AboutSection() {
               className="text-[clamp(17px,2vw,22px)] leading-[1.5] mb-7 pl-5"
               style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed", borderLeft: "2px solid #f97316" }}
             >
-              I build data products that work in production.
+              I build AI systems that work in production.
             </p>
           </FadeUp>
 
           <FadeUp delay={0.08}>
             <p className="text-[15px] leading-[1.85] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
               Live tools with real users, not notebooks that live on my machine.
-              My work spans the full stack: ingestion, cleaning, modeling, and user-facing analytics.
-              What makes my background different is direct experience at the intersection of data and business,
-              working on the Sales &amp; Marketing side, which gives me the context to understand what a metric
-              needs to drive before I write the first query.
+              At Agility I engineer RAG systems on AWS and the full-stack and mobile products around them.
+              I started on the marketing and sales side, which is why I ask what a system has to answer
+              before I write the first query.
             </p>
           </FadeUp>
 
-          {/* Tech Stack — 3-col, larger cards */}
+          {/* Tech Stack : 3-col, larger cards */}
           <FadeUp delay={0.1}>
             <p className="text-xs font-medium mb-4" style={{ color: "#ccc" }}>Stack</p>
             <div className="grid grid-cols-3 gap-2 mb-10">
@@ -696,34 +702,23 @@ function AboutSection() {
             </div>
           </FadeUp>
 
-          {/* ML engineering practices */}
-          <FadeUp delay={0.18}>
-            <p className="text-xs font-medium mt-10 mb-4" style={{ color: "#ccc" }}>ML Engineering</p>
-            <div className="flex flex-wrap gap-2">
-              {mlEngineering.map(item => (
-                <span key={item} className="text-xs px-3 py-1.5"
-                  style={{ border: "1px solid #1c1d22", color: "#bbb", borderRadius: 3, background: "#050505" }}>
-                  {item}
-                </span>
-              ))}
-            </div>
-          </FadeUp>
-
-          {/* Platforms & tooling */}
-          <FadeUp delay={0.22}>
-            <p className="text-xs font-medium mt-10 mb-4" style={{ color: "#ccc" }}>Platforms &amp; Tools</p>
-            <div className="flex flex-wrap gap-2">
-              {platforms.map(item => (
-                <span key={item} className="text-xs px-3 py-1.5"
-                  style={{ border: "1px solid #1c1d22", color: "#bbb", borderRadius: 3, background: "#050505" }}>
-                  {item}
-                </span>
-              ))}
-            </div>
-          </FadeUp>
+          {/* Grouped tools */}
+          {groups.map((g, gi) => (
+            <FadeUp key={g.title} delay={0.18 + gi * 0.03}>
+              <p className="text-xs font-medium mt-10 mb-4" style={{ color: "#ccc" }}>{g.title}</p>
+              <div className="flex flex-wrap gap-2">
+                {g.items.map(item => (
+                  <span key={item} className="text-xs px-3 py-1.5"
+                    style={{ border: "1px solid #1c1d22", color: "#bbb", borderRadius: 3, background: "#050505" }}>
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </FadeUp>
+          ))}
         </div>
 
-        {/* Right — education, experience, interests, resume */}
+        {/* Right : education, experience, interests, resume */}
         <div className="flex flex-col gap-8">
           <FadeUp delay={0.1}>
             <p className="text-xs font-medium mb-5" style={{ color: "#bbb" }}>Education</p>
@@ -770,7 +765,7 @@ function AboutSection() {
               <div className="flex items-start justify-between gap-6 mb-3">
                 <div>
                   <p className="text-[14px] font-medium mb-1 transition-colors duration-200 group-hover:text-white"
-                    style={{ color: "#e0e0e0" }}>Marketing &amp; Sales Associate</p>
+                    style={{ color: "#e0e0e0" }}>AI Software Engineer</p>
                   <div className="flex items-center gap-2">
                     <p className="text-xs" style={{ color: "#999" }}>2026 – Present</p>
                     <span className="text-xs px-1.5 py-0.5"
@@ -781,9 +776,10 @@ function AboutSection() {
                 </div>
               </div>
               <p className="text-[13px] leading-relaxed" style={{ color: "#bbb" }}>
-                Run end-to-end marketing and sales operations at an AI consulting firm, building and deploying automation
-                systems for email, content, YouTube asset production, and outreach with Python, n8n, and make.com.
-                Also handle structured B2B platform research and competitive analysis for global positioning.
+                Engineering is the main work now: RAG systems on AWS, a client-operations platform with a knowledge base,
+                and a mobile app with its API, all on client projects under NDA. I started in marketing and sales,
+                where I built the automation for email, content, YouTube asset production and outreach in Python,
+                n8n and make.com, and ran B2B platform research for global positioning.
               </p>
             </motion.div>
           </FadeUp>
@@ -895,7 +891,7 @@ function CapabilitySection() {
           style={{ borderRight: "1px solid #1c1d22" }}>
           <div className="flex-1 flex items-center justify-center">
             <svg viewBox="0 0 300 220" className="w-full max-w-[260px]">
-              {/* Base connections — input → hidden */}
+              {/* Base connections : input → hidden */}
               {inNodes.map((a, ai) =>
                 hidNodes.map((b, bi) => (
                   <motion.line key={`ih-${ai}-${bi}`}
@@ -907,7 +903,7 @@ function CapabilitySection() {
                   />
                 ))
               )}
-              {/* Base connections — hidden → output */}
+              {/* Base connections : hidden → output */}
               {hidNodes.map((a, ai) =>
                 outNodes.map((b, bi) => (
                   <motion.line key={`ho-${ai}-${bi}`}
@@ -944,7 +940,7 @@ function CapabilitySection() {
                   transition={{ delay: 0.35 + i * 0.1 }}
                 />
               ))}
-              {/* Output nodes — amber accent */}
+              {/* Output nodes : amber accent */}
               {outNodes.map((n, i) => (
                 <motion.circle key={`on-${i}`} cx={n.x} cy={n.y} r={10}
                   fill="#060606" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5"
@@ -1029,7 +1025,7 @@ function CredentialsSection() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* ISRO hackathon — participation */}
+        {/* ISRO hackathon : participation */}
         <FadeUp>
           <a href="/isro-antariksh-hackathon-2026.pdf" target="_blank" rel="noopener noreferrer"
             className="group flex flex-col rounded-xl p-8 h-full transition-all duration-300"
@@ -1114,7 +1110,7 @@ function CredentialsSection() {
 
 // ─── Design work (client names deliberately omitted) ─────────────────────────
 const SPAN = { 2: "md:col-span-2", 3: "md:col-span-3", 4: "md:col-span-4" } as const
-const designWork: { src: string; alt: string; title: string; role: string; tags: string[]; note: string; span: keyof typeof SPAN; pos?: "right" }[] = [
+const designWork: { src: string; alt: string; title: string; role: string; tags: string[]; note: string; span: keyof typeof SPAN }[] = [
   { span: 3, src: "/design-work/wellness.jpg", alt: "Marketing site for a meditation app: dark night-sky hero with product cards", title: "Meditation app marketing site", role: "Design and front-end", tags: ["Next.js", "Tailwind CSS", "Motion"], note: "Product story, pricing and a schools page. A dark hero that resolves into a light reading surface." },
   { span: 3, src: "/design-work/law.jpg", alt: "Law firm website: editorial serif headline on a warm off-white page", title: "Law firm website", role: "Design and front-end", tags: ["Static site", "SEO"], note: "Six pages, a compliance disclaimer gate, partner profiles and an enquiry flow. Serif-led and quiet." },
   { span: 2, src: "/design-work/resort.jpg", alt: "Resort website: oversized serif headline over a day and night image split", title: "Resort booking site", role: "Design and front-end", tags: ["Next.js", "Motion"], note: "Day and night in one hero, a direct-booking flow, and type that carries the page." },
@@ -1123,12 +1119,14 @@ const designWork: { src: string; alt: string; title: string; role: string; tags:
   { span: 3, src: "/design-work/trip-app.jpg", alt: "Trip planner app with a Bali hero and a checklist card", title: "Bali Trail: trip planner app", role: "Product design and build", tags: ["PWA", "Cloudflare", "D1"], note: "A day-by-day trip companion with a pre-flight checklist, built as an installable app." },
   { span: 3, src: "/design-work/itinerary.jpg", alt: "Editorial travel itinerary cover titled Discovery Bali", title: "Bali itinerary", role: "Editorial design", tags: ["HTML to PDF", "Typography"], note: "A printable itinerary laid out like a travel magazine, from cover to day pages." },
   { span: 3, src: "/design-work/outreach-desk.jpg", alt: "Approval-first outreach tool: today view with message queue; names blurred", title: "Outreach Desk", role: "Product design", tags: ["Design comps", "Email"], note: "An approval-first tool: review each drafted message, approve, and nothing sends until you press the button." },
-  { pos: "right", span: 3, src: "/design-work/meeting-backgrounds.jpg", alt: "Light video call background with a soft geometric mark", title: "Meeting background set", role: "Visual design", tags: ["Brand", "1920x1080"], note: "Four light backgrounds for video calls, tunable in the browser before export." },
-  { span: 2, src: "/design-work/study-guide.jpg", alt: "Study guide site with a large headline: Learn it once, recall it fast", title: "Study guide site", role: "Design and front-end", tags: ["HTML", "CSS", "JS"], note: "Exam notes with a diagram per protocol and a memory hook for every list." },
-  { span: 4, src: "/design-work/legal-note.jpg", alt: "Typeset legal research note with a large serif title", title: "Legal research note", role: "Typesetting", tags: ["Editorial", "Print to PDF"], note: "A case-law note set like a journal article: serif title, running heads, and readable footnotes." },
+  { span: 3, src: "/design-work/study-guide.jpg", alt: "Study guide site with a large headline: Learn it once, recall it fast", title: "Study guide site", role: "Design and front-end", tags: ["HTML", "CSS", "JS"], note: "Exam notes with a diagram per protocol and a memory hook for every list." },
 ]
 
 function DesignWorkSection() {
+  const dlg = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState<number | null>(null)
+  const w = open === null ? null : designWork[open]
+  const show = (i: number) => { setOpen(i); dlg.current?.showModal() }
   return (
     <section id="design" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
       <FadeUp>
@@ -1141,110 +1139,195 @@ function DesignWorkSection() {
         </p>
       </FadeUp>
       <div className="grid gap-x-8 gap-y-14 md:grid-cols-6">
-        {designWork.map((w, i) => (
-          <FadeUp key={w.title} delay={(i % 3) * 0.05} className={SPAN[w.span]}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={w.src} alt={w.alt} width={1400} height={875} loading="lazy"
-              className={`w-full aspect-[16/10] object-cover mb-5 ${w.pos === "right" ? "object-right-top" : "object-top"}`} style={{ border: "1px solid #1c1d22", borderRadius: 4 }} />
-            <h3 className="text-[15px] mb-1" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>{w.title}</h3>
-            <p className="text-xs mb-3" style={{ color: "#999" }}>{w.role}</p>
-            <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb", maxWidth: 520 }}>{w.note}</p>
+        {designWork.map((d, i) => (
+          <FadeUp key={d.title} delay={(i % 3) * 0.05} className={SPAN[d.span]}>
+            <button type="button" onClick={() => show(i)} aria-label={`Enlarge: ${d.title}`}
+              className="group relative block w-full mb-5 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={d.src} alt={d.alt} width={1400} height={875} loading="lazy"
+                className="w-full aspect-[16/10] object-cover object-top transition-transform duration-300 group-hover:scale-[1.01]" style={{ border: "1px solid #1c1d22", borderRadius: 4 }} />
+              <span className="absolute right-3 bottom-3 w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
+                style={{ background: "rgba(0,0,0,0.7)", border: "1px solid #333", color: "#ededed" }}><ZoomIn className="w-4 h-4" /></span>
+            </button>
+            <h3 className="text-[15px] mb-1" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>{d.title}</h3>
+            <p className="text-xs mb-3" style={{ color: "#999" }}>{d.role}</p>
+            <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb", maxWidth: 520 }}>{d.note}</p>
             <div className="flex flex-wrap gap-1.5">
-              {w.tags.map(t => (
+              {d.tags.map(t => (
                 <span key={t} className="text-xs px-2.5 py-1 rounded-full" style={{ border: "1px solid #333", color: "#ccc" }}>{t}</span>
               ))}
             </div>
           </FadeUp>
         ))}
       </div>
+      <dialog ref={dlg} aria-label={w ? w.title : "Project preview"} onClose={() => setOpen(null)}
+        onClick={e => { if (e.target === dlg.current) dlg.current?.close() }}
+        className="m-auto p-0 bg-transparent backdrop:bg-black/85 max-w-[min(1400px,94vw)] w-full">
+        {w && (
+          <div className="relative">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={w.src} alt={w.alt} className="w-full h-auto max-h-[84vh] object-contain" style={{ borderRadius: 4, background: "#000" }} />
+            <p className="text-xs mt-3" style={{ color: "#ccc" }}>{w.title} · {w.role}</p>
+            <button type="button" onClick={() => dlg.current?.close()} aria-label="Close preview" autoFocus
+              className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+              style={{ background: "rgba(0,0,0,0.75)", border: "1px solid #444", color: "#fff" }}><X className="w-4 h-4" /></button>
+          </div>
+        )}
+      </dialog>
     </section>
   )
 }
 
-// ─── Skills ──────────────────────────────────────────────────────────────────
-// Levels are judged against shipped work on the résumé: 5 = daily, in production; 1 = learning.
-const skills: { name: string; level: number; proof: string }[] = [
-  { name: "Python", level: 5, proof: "RAG services, ML systems, automation" },
-  { name: "RAG and retrieval", level: 4, proof: "Cited answers on AWS, pgvector, BM25 from scratch" },
-  { name: "FastAPI and backend", level: 4, proof: "Auth, migrations, billing, security-audit fixes" },
-  { name: "TypeScript, React and Next.js", level: 4, proof: "Client apps and sites in production" },
-  { name: "Machine learning", level: 4, proof: "Calibrated, fairness-audited, drift-monitored credit model" },
-  { name: "SQL and PostgreSQL", level: 4, proof: "Schemas, migrations, pgvector" },
-  { name: "Automation (make.com, n8n)", level: 4, proof: "Content, email and outreach pipelines" },
-  { name: "AWS (Lambda, S3, Bedrock)", level: 3, proof: "Containerised retrieval service in production" },
-  { name: "Flutter and mobile", level: 3, proof: "iOS and Android app with billing" },
-  { name: "Docker and CI", level: 3, proof: "Containers, GitHub Actions" },
-  { name: "Local model training", level: 2, proof: "Ora, a local model, in progress" },
-]
-
-function SkillsSection() {
+function AssistantMark({ size = 22 }: { size?: number }) {
   return (
-    <section id="skills" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
-      <FadeUp>
-        <h2 className="leading-[1] tracking-[-0.025em] mb-3"
-          style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px, 4vw, 48px)", color: "#ededed" }}>
-          Skills
-        </h2>
-        <p className="text-[14px] leading-[1.8] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
-          How deep I go in each tool, judged against what I have shipped.
-        </p>
-      </FadeUp>
-      <FadeUp>
-        <ul className="grid gap-x-16 gap-y-6 md:grid-cols-2">
-          {skills.map(k => (
-            <li key={k.name}>
-              <div className="flex items-baseline justify-between mb-1.5">
-                <span className="text-[13px]" style={{ color: "#ededed" }}>{k.name}</span>
-                <span className="text-xs" style={{ color: "#999" }}>{k.level} / 5</span>
-              </div>
-              <div className="h-[3px] mb-1.5" style={{ background: "#1c1d22" }} role="img" aria-label={`${k.name}: ${k.level} out of 5`}>
-                <div className="h-full" style={{ width: `${k.level * 20}%`, background: "#ededed" }} />
-              </div>
-              <span className="text-xs" style={{ color: "#999" }}>{k.proof}</span>
-            </li>
-          ))}
-        </ul>
-      </FadeUp>
-    </section>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 5 L10.5 15" stroke="#7dbb46" strokeWidth="3" strokeLinecap="round" />
+      <path d="M17 5 L13.5 15" stroke="#1f7a4c" strokeWidth="3" strokeLinecap="round" />
+      <path d="M12 21 V16" stroke="#7dbb46" strokeWidth="3" strokeLinecap="round" />
+    </svg>
   )
 }
 
-function OraMockup() {
-  const chat = [
-    { who: "you", text: "Summarise what changed in my notes this week." },
-    { who: "ora", text: "Three things: the retrieval notes were rewritten, two experiments were closed, and one open question is left on evaluation." },
-    { who: "you", text: "Which experiment should I run next?" },
-  ]
+function InsuranceAssistantMockup() {
+  const reduce = useReducedMotion()
+  const G = "#256b43", GL = "#e9f1ea", LINE = "#d5e3d7"
+  const history = ["New conversation", "Summarise the policy schedule", "Quick question"]
   return (
-    <div className="flex flex-col h-full" style={{ background: "transparent" }}>
-      <WindowChrome title="ora · local" />
-      <div className="flex items-center justify-between px-4 py-2.5 flex-shrink-0" style={{ borderBottom: "1px solid #1c1d22", background: "#050505" }}>
-        <span className="font-mono text-[10px] font-bold" style={{ color: "#ededed", letterSpacing: "0.1em" }}>ORA</span>
-        <span className="font-mono text-[8px] px-2 py-1 rounded-[3px]" style={{ border: "1px solid #1c1d22", color: "#999" }}>on-device</span>
+    <div className="flex flex-col h-full" style={{ background: "#f4f7f3", color: "#1b2a22" }}>
+      <WindowChrome title="insurance-assistant · workspace" />
+      {/* top bar */}
+      <div className="flex items-center gap-3 px-3 py-2 flex-shrink-0" style={{ background: "#fff", borderBottom: `1px solid ${LINE}` }}>
+        <div className="flex items-center gap-1.5">
+          <AssistantMark />
+          <span className="text-[11px] font-semibold tracking-tight" style={{ color: "#1b2a22" }}>Insurance AI</span>
+        </div>
+        <div className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-full" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <Search className="w-3 h-3" style={{ color: "#6b7f72" }} />
+          <span className="text-[8px]" style={{ color: "#6b7f72" }}>Search workspaces, templates, chats, or documents</span>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5 text-[8px] px-2 py-1 rounded-full" style={{ border: `1px solid ${LINE}`, color: "#3b4d42" }}>
+          <Eye className="w-3 h-3" /> Accessibility
+        </div>
+        <span className="w-5 h-5 rounded-full flex items-center justify-center text-[7px] font-semibold" style={{ background: GL, color: G }}>ME</span>
+        <Bell className="w-3.5 h-3.5" style={{ color: "#3b4d42" }} />
       </div>
-      <div className="flex-1 px-4 py-4 space-y-3 overflow-hidden">
-        {chat.map((m, i) => (
-          <motion.div key={i} className={m.who === "you" ? "flex justify-end" : "flex justify-start"}
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.25, duration: 0.45 }}>
-            <p className="text-[10px] leading-[1.6] px-3 py-2 rounded-[6px] max-w-[78%]"
-              style={m.who === "you"
-                ? { background: "#ededed", color: "#050505" }
-                : { background: "#0a0a0a", border: "1px solid #1c1d22", color: "#ccc" }}>
-              {m.text}
-            </p>
+      <div className="flex-1 grid min-h-0" style={{ gridTemplateColumns: "27% 1fr 26%" }}>
+        {/* left rail */}
+        <div className="p-2.5 flex flex-col gap-2.5 min-h-0" style={{ borderRight: `1px solid ${LINE}`, background: "#f7faf6" }}>
+          <div className="flex items-center gap-1.5 text-[10px] font-semibold">
+            <Building2 className="w-3 h-3" /> Personal workspace <ChevronDown className="w-3 h-3" />
+          </div>
+          <div className="flex gap-1.5">
+            <span className="text-[8px] px-2 py-1 rounded-md text-white flex items-center gap-1" style={{ background: G }}><Plus className="w-2.5 h-2.5" />New chat</span>
+            <span className="text-[8px] px-2 py-1 rounded-md" style={{ border: `1px solid ${G}`, color: G }}>New workspace</span>
+          </div>
+          <p className="text-[8px] flex items-center gap-1"><MessageSquare className="w-2.5 h-2.5" /> Shared chats</p>
+          <div style={{ borderTop: `1px solid ${LINE}` }} className="pt-2">
+            <p className="text-[8px] font-semibold tracking-wide">TEMPLATES (0)</p>
+            <p className="text-[8px] mt-1" style={{ color: "#6b7f72" }}>No saved templates</p>
+          </div>
+          <div>
+            <p className="text-[8px] font-semibold tracking-wide mb-1.5">CHAT HISTORY (3)</p>
+            <div className="space-y-1">
+              {history.map((h, i) => (
+                <p key={h} className="text-[8px] px-2 py-1.5 rounded-md"
+                  style={i === 1 ? { background: G, color: "#fff" } : { color: "#3b4d42" }}>{h}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* chat */}
+        <div className="flex flex-col min-h-0 px-3 py-2.5 gap-2">
+          <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+            className="self-end text-[8px] px-2 py-1 rounded-md flex items-center gap-1" style={{ border: `1px solid ${LINE}`, color: G, background: "#fff" }}>
+            <FileText className="w-2.5 h-2.5" /> Sample_Policy_2026.pdf
+          </motion.p>
+          <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+            className="self-end text-[9px] leading-[1.5] px-3 py-2 rounded-2xl max-w-[88%] text-white" style={{ background: G }}>
+            Please review the uploaded document carefully and provide a detailed summary
+          </motion.p>
+          <motion.div initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="flex gap-2">
+            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ border: `1px solid ${LINE}`, background: "#fff" }}><AssistantMark size={12} /></span>
+            <div className="rounded-xl px-3 py-2 flex-1" style={{ background: "#fff", border: `1px solid ${LINE}` }}>
+              <p className="text-[10px] font-semibold leading-snug mb-1.5">Detailed summary: Sample Policy 2026 (example document)</p>
+              <p className="text-[8px] font-semibold mb-1">Reference: EX-000000</p>
+              <p className="text-[8px] font-semibold mb-1" style={{ color: G }}>1. Parties and basic risk details</p>
+              <p className="text-[8px] leading-[1.5]" style={{ color: "#3b4d42" }}>The insured, the cover period, the limit and the main exclusions, each with the page it came from.</p>
+            </div>
           </motion.div>
-        ))}
-        <div className="flex items-center gap-1 pl-1">
-          {[0, 1, 2].map(d => (
-            <motion.span key={d} className="w-1 h-1 rounded-full" style={{ background: "#f97316" }}
-              animate={{ opacity: [0.25, 1, 0.25] }} transition={{ delay: 1.2 + d * 0.15, duration: 1.1, repeat: Infinity }} />
+          <p className="self-end text-[8px] flex items-center gap-1 mt-auto" style={{ color: G }}><FileText className="w-2.5 h-2.5" /> Create report</p>
+          <div className="flex items-center gap-2 px-2 py-1.5 rounded-xl" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+            <span className="w-4 h-4 rounded-full flex items-center justify-center" style={{ border: `1px solid ${G}`, color: G }}><Plus className="w-2.5 h-2.5" /></span>
+            <span className="text-[8px] flex-1" style={{ color: "#6b7f72" }}>What would you like to know?</span>
+            <Mic className="w-3 h-3" style={{ color: "#6b7f72" }} />
+            <Send className="w-3 h-3" style={{ color: "#6b7f72" }} />
+          </div>
+        </div>
+        {/* documents */}
+        <div className="p-2.5 min-h-0" style={{ borderLeft: `1px solid ${LINE}`, background: "#fff" }}>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[10px] font-semibold">Documents</p>
+            <span className="w-5 h-5 rounded-md flex items-center justify-center" style={{ border: `1px solid ${G}`, color: G }}><Upload className="w-3 h-3" /></span>
+          </div>
+          {[{ n: "Sample_Policy_2026.pdf", m: "13 KB", on: false }, { n: "Sample_Schedule.xlsx", m: "2 MB", on: true }].map(d => (
+            <div key={d.n} className="flex items-center gap-1.5 p-1.5 mb-1.5 rounded-lg" style={{ border: `1px solid ${LINE}` }}>
+              <span className="w-3 h-3 rounded-[3px] flex items-center justify-center flex-shrink-0" style={d.on ? { background: G, color: "#fff" } : { border: `1px solid ${LINE}` }}>{d.on && <Check className="w-2 h-2" />}</span>
+              <FileText className="w-3 h-3 flex-shrink-0" style={{ color: G }} />
+              <span className="flex-1 min-w-0"><span className="block text-[8px] truncate">{d.n}</span><span className="block text-[7px]" style={{ color: "#6b7f72" }}>{d.m}</span></span>
+              <Trash2 className="w-3 h-3 flex-shrink-0" style={{ color: "#c0392b" }} />
+            </div>
           ))}
         </div>
       </div>
-      <div className="px-4 py-3 flex-shrink-0" style={{ borderTop: "1px solid #1c1d22" }}>
-        <div className="font-mono text-[9px] px-3 py-2 rounded-[4px]" style={{ border: "1px solid #1c1d22", color: "#7a7a7a" }}>Ask Ora anything</div>
-      </div>
     </div>
+  )
+}
+
+// make.com-style scenario map, laid out like the real scenario: a scheduled flow that fans out per source,
+// and a second flow that writes, publishes and posts. Names of private accounts are not shown.
+type FlowNode = { id: string; x: number; y: number; c: string; icon: "sheet" | "router" | "ai" | "globe" | "doc" | "chat" | "moon" | "text" | "mail" | "code" | "search" | "in" | "src" }
+const FLOW_COLORS = { sheet: "#2f7a4d", router: "#7fb85a", ai: "#5b8def", globe: "#3b82e0", doc: "#5b8def", chat: "#7b7be0", moon: "#a48be0", text: "#a48be0", mail: "#2b6cb0", code: "#e5705a", search: "#e5705a", in: "#2f6fa8", src: "#0e1c4a" } as const
+const fn = (id: string, x: number, y: number, icon: FlowNode["icon"]): FlowNode => ({ id, x: x - 110, y: y - 70, c: FLOW_COLORS[icon], icon })
+const flowNodes: FlowNode[] = [
+  fn("ex", 149, 347, "sheet"), fn("r1", 228, 347, "router"), fn("src", 307, 307, "src"), fn("r2", 386, 307, "router"),
+  fn("ai1", 466, 148, "ai"), fn("ai2", 466, 307, "ai"), fn("ai3", 466, 466, "ai"),
+  fn("r3a", 545, 148, "router"), fn("r3b", 545, 307, "router"), fn("r3c", 545, 466, "router"),
+  fn("w1", 625, 108, "globe"), fn("d1", 625, 188, "doc"), fn("t1", 704, 188, "chat"),
+  fn("w2", 625, 267, "globe"), fn("d2", 625, 347, "doc"), fn("t2", 704, 347, "chat"),
+  fn("w3", 625, 426, "globe"), fn("d3", 625, 505, "doc"), fn("t3", 704, 505, "chat"),
+  fn("tA", 307, 585, "chat"), fn("tB", 386, 585, "chat"),
+  ...(["moon", "ai", "text", "text", "sheet", "globe", "mail", "code", "search", "in", "in", "chat"] as FlowNode["icon"][]).map((ic, i) => ({ id: `b${i}`, x: 149 + i * 79.3 - 110, y: 600, c: FLOW_COLORS[ic], icon: ic })),
+]
+const flowEdges: [string, string][] = [
+  ["ex", "r1"], ["r1", "src"], ["r1", "tA"], ["tA", "tB"], ["src", "r2"],
+  ["r2", "ai1"], ["r2", "ai2"], ["r2", "ai3"],
+  ["ai1", "r3a"], ["ai2", "r3b"], ["ai3", "r3c"],
+  ["r3a", "w1"], ["r3a", "d1"], ["d1", "t1"], ["r3b", "w2"], ["r3b", "d2"], ["d2", "t2"], ["r3c", "w3"], ["r3c", "d3"], ["d3", "t3"],
+  ...Array.from({ length: 11 }, (_, i) => [`b${i}`, `b${i + 1}`] as [string, string]),
+]
+const FLOW_ICON = { sheet: Sheet, router: Split, ai: Sparkles, globe: Globe, doc: FileText, chat: MessageSquare, moon: Moon, text: Type, mail: Mail, code: Code, search: FileSearch, src: FileSearch } as const
+
+function ScenarioMap() {
+  const byId = Object.fromEntries(flowNodes.map(n => [n.id, n]))
+  return (
+    <svg viewBox="0 0 960 650" className="w-full h-auto" role="img"
+      aria-label="Scenario map: a scheduled spreadsheet trigger fans out to AI steps and notifications, and a second flow writes the post, publishes it and posts it to LinkedIn.">
+      {flowEdges.map(([a, b]) => (
+        <line key={a + b} x1={byId[a].x} y1={byId[a].y} x2={byId[b].x} y2={byId[b].y}
+          stroke={byId[a].c} strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.5 7" />
+      ))}
+      {flowNodes.map((n, i) => {
+        const Icon = n.icon === "in" ? null : FLOW_ICON[n.icon]
+        return (
+          <motion.g key={n.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: Math.min(i * 0.025, 0.8), duration: 0.4 }}>
+            <circle cx={n.x} cy={n.y} r="20" fill={n.c} />
+            {Icon ? <Icon x={n.x - 9} y={n.y - 9} width={18} height={18} color="#fff" strokeWidth={2} />
+              : <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">in</text>}
+            {n.id === "ex" && <><circle cx={n.x - 14} cy={n.y + 14} r="9" fill="#fff" stroke="#2f7a4d" strokeWidth="2" /><Clock x={n.x - 19} y={n.y + 9} width={10} height={10} color="#2f7a4d" strokeWidth={2.4} /></>}
+          </motion.g>
+        )
+      })}
+    </svg>
   )
 }
 
@@ -1291,25 +1374,21 @@ const projects = [
     Mockup: CreditScoringMockup,
   },
   {
-    title: "Ora",
-    sub: "Local Language Model",
+    title: "Insurance Document AI",
+    sub: "Insurance-specific assistant",
     year: "2026",
-    desc: "A language model I am training to run on my own machine, with a chat interface on top. Built to keep the data local and to learn how a model is actually shaped, from the training data to the reply.",
-    tags: ["Python", "Model Training", "Local AI", "Evaluation"],
+    desc: "An AI assistant for insurance documents, being trained on AWS. Documents are indexed in S3, retrieval runs on Lambda, and the chat answers from the files you upload. Workspaces, saved templates and one-click reports sit around the chat.",
+    tags: ["AWS Lambda", "S3", "RAG", "Python"],
     link: "",
     github: "",
-    Mockup: OraMockup,
+    Mockup: InsuranceAssistantMockup,
   },
 ]
 
-// Teaser subset of app/services/page.tsx — prices must match that file.
+// Teaser subset of app/services/page.tsx : prices must match that file.
 // The hero card is the last entry; the rest fill the right-hand column.
-const services = [
-  { name: "Data Intelligence Dashboard", price: "$1,800 – $2,800", timeline: "1–2 weeks", subject: "Project Inquiry: Data Intelligence Dashboard" },
-  { name: "Predictive Model & Scoring API", price: "$3,200 – $6,000", timeline: "2–3 weeks", subject: "Project Inquiry: Predictive Model & Scoring API" },
-  { name: "Custom AI Agent", price: "$2,200 – $4,200", timeline: "1–2 weeks", subject: "Project Inquiry: Custom AI Agent" },
-  { name: "Full AI Product Build", price: "$5,000 – $10,000", timeline: "3–5 weeks", subject: "Project Inquiry: Full AI Product Build" },
-]
+const TEASER = ["07", "08", "02", "04"]
+const services = TEASER.map(n => allServices.find(x => x.num === n)!)
 
 const marqueeItems = [
   "Python", "TypeScript", "FastAPI", "React", "Next.js",
@@ -1319,7 +1398,7 @@ const marqueeItems = [
 
 // ─── Automation Section ──────────────────────────────────────────────────────
 // Internal tooling with no public artifact. Deliberately has no Source or Live
-// Demo affordance — the tag states why instead of showing a dead button.
+// Demo affordance : the tag states why instead of showing a dead button.
 function AutomationSection() {
   const labels = [
     { name: "Needs reply", count: 4, w: 26 },
@@ -1419,45 +1498,38 @@ function AutomationSection() {
       </FadeUp>
 
       <FadeUp>
-        <div className="rounded-xl grid grid-cols-1 lg:grid-cols-[1fr_380px] overflow-hidden mt-10"
-          style={{ border: "1px solid #1c1d22" }}>
-          <div className="p-8 lg:p-10">
-            <p className="text-xs font-medium mb-4" style={{ color: "#f97316" }}>
-              Internal tool · no public demo
-            </p>
-            <h3 className="text-[clamp(22px,2.6vw,30px)] leading-[1.15] tracking-[-0.02em] mb-2"
-              style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
-              Link to Blog to LinkedIn Pipeline
-            </h3>
-            <p className="text-xs mb-7" style={{ color: "#999" }}>
-              make.com · 2026
-            </p>
-            <p className="text-[14px] leading-[1.8] mb-6" style={{ color: "#bbb", maxWidth: 460 }}>
-              Drop an Instagram or newsletter link into a sheet. The scenario scrapes
-              the source, writes a blog post from it, commits the post to GitHub,
-              publishes it on the website, and posts it to LinkedIn.
-            </p>
-            <p className="text-[14px] leading-[1.8] mb-8" style={{ color: "#bbb", maxWidth: 460 }}>
-              One link in, one published post out, with no step in between to do by hand.
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {["make.com", "GitHub", "LinkedIn", "Google Sheets"].map(tag => (
+        <div className="rounded-xl overflow-hidden mt-10" style={{ border: "1px solid #1c1d22" }}>
+          <div className="p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
+            <div>
+              <p className="text-xs font-medium mb-4" style={{ color: "#f97316" }}>
+                Internal tool · no public demo
+              </p>
+              <h3 className="text-[clamp(22px,2.6vw,30px)] leading-[1.15] tracking-[-0.02em] mb-2"
+                style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
+                Link to Blog to LinkedIn Pipeline
+              </h3>
+              <p className="text-xs mb-7" style={{ color: "#999" }}>make.com · 2026</p>
+              <p className="text-[14px] leading-[1.8] mb-6" style={{ color: "#bbb", maxWidth: 520 }}>
+                A scheduled scenario reads a sheet of source links, an Instagram post or a newsletter. It scrapes each source,
+                has the AI write a blog post from it, publishes the post to the website through GitHub, and posts it to LinkedIn.
+                A Teams message reports every run.
+              </p>
+              <p className="text-[14px] leading-[1.8]" style={{ color: "#bbb", maxWidth: 520 }}>
+                One link in, one published post out, with no step in between to do by hand.
+              </p>
+            </div>
+            <div className="flex flex-wrap content-start gap-1.5 lg:justify-end">
+              {["make.com", "Excel", "AI writing", "GitHub", "LinkedIn", "Teams"].map(tag => (
                 <span key={tag} className="text-xs px-2.5 py-1 rounded-full"
                   style={{ border: "1px solid #333", color: "#ccc" }}>{tag}</span>
               ))}
             </div>
           </div>
-          <div className="p-6 lg:p-8 flex flex-col gap-3"
-            style={{ background: "#030303", borderLeft: "1px solid #1c1d22" }}>
-            <p className="text-xs font-medium tracking-widest mb-1" style={{ color: "#ccc" }}>Scenario run</p>
-            {["Link added to sheet", "Source scraped", "Blog post generated", "Committed to GitHub", "Published on website", "Posted to LinkedIn"].map((st, i) => (
-              <motion.div key={st} className="flex items-center gap-3"
-                initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-                transition={{ delay: 0.15 + i * 0.08, duration: 0.45 }}>
-                <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#22c55e" }} />
-                <span className="text-xs" style={{ color: "#bbb" }}>{st}</span>
-              </motion.div>
-            ))}
+          <div style={{ background: "#f5f5f5", borderTop: "1px solid #1c1d22" }}>
+            <WindowChrome title="make.com · scenario" />
+            <div className="p-4 lg:p-8" style={{ background: "#f5f5f5" }}>
+              <ScenarioMap />
+            </div>
           </div>
         </div>
       </FadeUp>
@@ -1468,7 +1540,7 @@ function AutomationSection() {
 // ─── Scroll band math ────────────────────────────────────────────────────────
 // Each project owns 1/n of the scroll. Crossfades are centred on the segment
 // boundaries with half-width W, so they stay in sync with the progress pills.
-// The first project starts fully opaque and the last holds to 1.0 — without
+// The first project starts fully opaque and the last holds to 1.0 : without
 // those clamps a project silently never appears.
 type Project = (typeof projects)[number]
 
@@ -1495,7 +1567,7 @@ function bandKeyframes(i: number, n: number) {
   }
 }
 
-// Split into two children so each calls useTransform unconditionally — they sit
+// Split into two children so each calls useTransform unconditionally : they sit
 // in different DOM containers, so this can't be one component.
 function ProjectText({ p, i, n, progress, active }: {
   p: Project; i: number; n: number; progress: MotionValue<number>; active: boolean
@@ -1527,14 +1599,14 @@ function ProjectText({ p, i, n, progress, active }: {
       <div className="flex items-center gap-4">
         {p.github && (
           <a href={p.github} target="_blank" rel="noopener noreferrer"
-            className="text-xs flex items-center gap-1.5 transition-colors hover:text-white"
+            className="text-xs flex items-center gap-1.5 min-h-11 transition-colors hover:text-white"
             style={{ color: "#ccc" }}>
             <SiGithub className="w-3.5 h-3.5" /> Source
           </a>
         )}
         {p.link && (
           <a href={p.link} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium transition-colors hover:bg-[#e8e8e8]"
+            className="inline-flex items-center gap-1.5 px-4 min-h-11 text-xs font-medium transition-colors hover:bg-[#e8e8e8]"
             style={{ background: "#fff", color: "#000", borderRadius: 3 }}>
             Live Demo <ExternalLink className="w-3 h-3" />
           </a>
@@ -1588,7 +1660,7 @@ function WorkSection() {
           {/* Full-viewport flex: text aligns to page grid, mockup fills right edge-to-edge */}
           <div className="h-full flex flex-col lg:flex-row items-stretch">
 
-            {/* Left: text panel — left padding mirrors the page's max-w-[1200px] mx-auto px-8 */}
+            {/* Left: text panel : left padding mirrors the page's max-w-[1200px] mx-auto px-8 */}
             <div
               className="w-full lg:w-[42%] flex items-center py-8 lg:py-0 pr-10"
               style={{ paddingLeft: "max(2rem, calc((100vw - 1200px) / 2 + 2rem))" }}
@@ -1647,13 +1719,15 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
   return (
     <MotionConfig reducedMotion="user">
     <div style={{ color: "#ededed", minHeight: "100vh", background: "#000" }}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded">Skip to main content</a>
       <Nav />
+      <main id="main" tabIndex={-1} className="focus:outline-none">
 
       {/* ══ HERO */}
       <section ref={heroRef} className="relative min-h-screen flex items-center pt-14">
         <div className="max-w-[1200px] mx-auto w-full px-8 grid grid-cols-1 lg:grid-cols-[58fr_42fr] gap-16 items-center py-24">
           <motion.div style={{ y: heroTextY }}>
-            {/* Fixed: animate directly, not whileInView — above-fold content */}
+            {/* Fixed: animate directly, not whileInView : above-fold content */}
             {/* One h1 for the name, split over two animated lines */}
             <h1 className="mb-14">
               <span className="block overflow-hidden mb-[-4px]">
@@ -1676,9 +1750,9 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
             <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, delay: 0.48 }}
               className="text-[17px] leading-[1.68] max-w-[400px] mb-10" style={{ color: "#ccc" }}>
-              I build custom AI tools that turn your business data into{" "}
-              <em style={{ color: "#fff", fontFamily: "var(--font-playfair)" }}>decisions</em>
-              . Shipped in 2 weeks.
+              AI engineer. I build RAG systems that answer from your documents, with the{" "}
+              <em style={{ color: "#fff", fontFamily: "var(--font-playfair)" }}>full-stack</em>
+              {" "}products around them.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.6 }}
@@ -1713,7 +1787,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
       {/* ══ MARQUEE */}
       <div className="overflow-hidden" style={{ borderBottom: "1px solid #111116" }}>
-        <div className="flex py-3" style={{ animation: "marquee 28s linear infinite", width: "max-content", gap: 56 }}>
+        <div className="flex py-3 marquee-track" style={{ width: "max-content", gap: 56 }}>
           {[...marqueeItems, ...marqueeItems].map((item, i) => (
             <span key={i} className="text-xs font-medium whitespace-nowrap" style={{ color: "#bbb" }}>{item}</span>
           ))}
@@ -1754,10 +1828,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
       {/* ══ DESIGN WORK */}
       <DesignWorkSection />
 
-      {/* ══ SKILLS */}
-      <SkillsSection />
-
-      {/* ══ AUTOMATION (internal tools) */}
+            {/* ══ AUTOMATION (internal tools) */}
       <AutomationSection />
 
       {/* ══ CREDENTIALS */}
@@ -1775,7 +1846,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
             </Reveal>
           </div>
           <FadeUp>
-            <Link href="/services" className="text-xs transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>
+            <Link href="/services" className="text-xs inline-flex items-center min-h-11 transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>
               Full details →
             </Link>
           </FadeUp>
@@ -1827,11 +1898,11 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
             </Reveal>
           </div>
           <FadeUp>
-            <Link href="/blog" className="text-xs transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>All posts →</Link>
+            <Link href="/blog" className="text-xs inline-flex items-center min-h-11 transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>All posts →</Link>
           </FadeUp>
         </div>
         <div style={{ borderTop: "1px solid #1c1d22" }}>
-          {posts.map((post, i) => (
+          {posts.slice(0, 6).map((post, i) => (
             <motion.a key={post.slug} href={`/blog/${post.slug}`}
               initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.07 }}
@@ -1876,6 +1947,8 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
       </section>
 
       {/* ══ FOOTER */}
+      </main>
+
       <footer className="max-w-[1200px] mx-auto px-8 py-16">
         <div className="flex items-start justify-between gap-8">
           <div>

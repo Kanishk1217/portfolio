@@ -9,8 +9,14 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kanishk-portfolio.pages.dev"),
-  title: "Kanishk Pansari: Data Science & AI Engineer",
-  description: "I build custom AI tools that turn your business data into decisions. Shipped in 2 weeks.",
+  title: { default: "Kanishk Pansari: AI Engineer (RAG and Full-Stack)", template: "%s" },
+  description: "Kanishk Pansari is an AI engineer in Ahmedabad, India. Portfolio of RAG systems on AWS, full-stack and mobile apps, ML models and automation.",
+  applicationName: "Kanishk Pansari",
+  authors: [{ name: "Kanishk Pansari", url: "https://kanishk-portfolio.pages.dev" }],
+  creator: "Kanishk Pansari",
+  keywords: ["Kanishk Pansari", "Kanishk Pansari portfolio", "AI engineer", "RAG engineer", "full-stack developer", "AI engineer Ahmedabad"],
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-icon.png" },
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

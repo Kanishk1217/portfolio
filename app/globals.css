@@ -160,3 +160,8 @@
 /* Avoid one-word last lines in paragraphs and unbalanced headings. */
 p { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
+
+.marquee-track { animation: marquee 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}

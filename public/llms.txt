@@ -1,0 +1,14 @@
+# Kanishk Pansari
+
+> Kanishk Pansari is an AI engineer in Ahmedabad, India. He builds RAG systems on AWS (answers that cite the page and line they came from), full-stack and mobile products, ML models and workflow automation. He works as an AI Software Engineer at Agility and takes freelance projects.
+
+## Key pages
+- [Portfolio](https://kanishk-portfolio.pages.dev/): selected work, design work, skills, experience, writing and contact
+- [Services](https://kanishk-portfolio.pages.dev/services): RAG document Q&A, website design and build, mobile apps, predictive models, automation, with pricing
+- [Writing](https://kanishk-portfolio.pages.dev/blog): project write-ups on RAG, ML, apps and automation
+- [Resume (PDF)](https://kanishk-portfolio.pages.dev/resume.pdf)
+
+## Links
+- GitHub: https://github.com/Kanishk1217
+- LinkedIn: https://www.linkedin.com/in/kanishk-pansari-8b60a2356/
+- Email: kanishkpansari1217@gmail.com

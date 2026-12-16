@@ -2,74 +2,15 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Mail } from "lucide-react"
 import Nav from "@/components/nav"
+import { services } from "@/lib/services"
 
 export const metadata: Metadata = {
-  title: "Services: Kanishk Pansari",
-  description: "Custom AI tools, predictive models served as APIs, cold outreach, profile building, and full-stack development. Transparent pricing, 2-week delivery.",
+  title: "Services: AI Engineer for Hire | Kanishk Pansari",
+  description: "Hire Kanishk Pansari, an AI engineer in Ahmedabad: RAG document Q&A with citations, predictive models, websites, mobile apps and workflow automation, with clear pricing.",
+  alternates: { canonical: "/services" },
+  openGraph: { type: "website", url: "/services", title: "Services: AI Engineer for Hire | Kanishk Pansari", description: "RAG document Q&A, websites, mobile apps, predictive models and automation, with clear pricing.", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Kanishk Pansari, AI Engineer" }] },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
 }
-
-const services = [
-  {
-    num: "01",
-    name: "Data Intelligence Dashboard",
-    price: "$1,800 – $2,800",
-    timeline: "1–2 weeks",
-    description: "Custom business analytics tool built on your data. Upload a CSV or connect your database and get KPI tracking, revenue forecasting, customer segmentation, and AI-generated insights. Delivered as a live web app.",
-    bestFor: "SMBs with sales, ops, or finance data they can't act on.",
-    includes: ["CSV / database ingestion", "KPI dashboard", "Revenue forecasting", "Customer segmentation", "Live web app deployment"],
-    subject: "Project Inquiry: Data Intelligence Dashboard",
-  },
-  {
-    num: "02",
-    name: "Predictive Model & Scoring API",
-    price: "$3,200 – $6,000",
-    timeline: "2–3 weeks",
-    description: "A scoped predictive model trained on your historical data and served as an authenticated API your product can call. Probabilities are calibrated and the cut-off is tuned to the cost of a wrong call, so what comes back is a decision you can act on, not a raw score.",
-    bestFor: "Teams sitting on historical outcome data who need a risk, churn, or demand score running in production.",
-    includes: ["Data audit + feature engineering", "Model training & probability calibration", "Cost-based threshold tuning", "Fairness & drift checks (PSI)", "Hardened FastAPI scoring endpoint", "Model card + retraining runbook"],
-    subject: "Project Inquiry: Predictive Model & Scoring API",
-  },
-  {
-    num: "03",
-    name: "Custom AI Agent",
-    price: "$2,200 – $4,200",
-    timeline: "1–2 weeks",
-    description: "A scoped AI agent built for one specific workflow. Lead qualifier, support bot, report generator, or data processor. Built with Python and FastAPI, integrated into your existing tools.",
-    bestFor: "Businesses with repetitive manual processes eating team time.",
-    includes: ["Scoped workflow automation", "Python + FastAPI backend", "Tool integrations (Slack, email, CRM)", "Deployment + handoff docs"],
-    subject: "Project Inquiry: Custom AI Agent",
-  },
-  {
-    num: "04",
-    name: "Full AI Product Build",
-    price: "$5,000 – $10,000",
-    timeline: "3–5 weeks",
-    description: "End-to-end custom product. Full-stack TypeScript frontend, Python backend, database, auth, and deployment. Built for founders who have a product idea but no technical team.",
-    bestFor: "Early-stage founders who need a technical partner, not just a contractor.",
-    includes: ["Full-stack TypeScript + Python", "Database + auth", "Cloudflare / VPS deployment", "2 weeks post-launch support"],
-    subject: "Project Inquiry: Full AI Product Build",
-  },
-  {
-    num: "05",
-    name: "Cold Email Campaign",
-    price: "$900 – $1,900",
-    timeline: "1–2 weeks",
-    description: "End-to-end outbound engine. Lead list building, personalised sequences, A/B testing, and automated follow-ups. You get daily reply monitoring and a weekly analytics report on opens, clicks, and booked calls.",
-    bestFor: "Founders and consultants who need pipeline, not just a form on their website.",
-    includes: ["Lead list building & enrichment", "5–7 touch email sequence", "A/B subject line testing", "Automated follow-up logic", "Weekly performance report"],
-    subject: "Project Inquiry: Cold Email Campaign",
-  },
-  {
-    num: "06",
-    name: "Profile & Brand Building",
-    price: "$350 – $600",
-    timeline: "1 week",
-    description: "LinkedIn optimisation, positioning strategy, and a 30-day content calendar that turns your expertise into inbound leads. We rewrite your profile and build the first month of content.",
-    bestFor: "Professionals and founders who need a credible presence before their next raise or launch.",
-    includes: ["LinkedIn full rewrite", "Personal positioning statement", "30-day content calendar", "Headline A/B variants", "CTA audit across platforms"],
-    subject: "Project Inquiry: Profile & Brand Building",
-  },
-]
 
 const retainerIncludes = [
   "Bug fixes & updates within 48h",
@@ -102,7 +43,7 @@ export default function ServicesPage() {
           What I Build
         </h1>
         <p className="text-[17px] leading-[1.7] max-w-[480px]" style={{ color: "#999" }}>
-          Custom AI tools, predictive models, outbound campaigns, and full-stack products. Every engagement starts with your goal and ends with something that works{" "}
+          RAG document Q&A, predictive models, websites, mobile apps, automation and full-stack products. Every engagement starts with your goal and ends with something that works{" "}
           <em style={{ color: "#fff", fontFamily: "var(--font-playfair)" }}>in production</em>.
         </p>
       </section>

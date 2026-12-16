@@ -14,7 +14,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const post = getPost(slug)
   if (!post) return {}
-  return { title: `${post.title} | Kanishk Pansari`, description: post.description }
+  return {
+    title: `${post.title} | Kanishk Pansari`,
+    description: post.description,
+    alternates: { canonical: `/blog/${slug}` },
+    openGraph: { type: "article", url: `/blog/${slug}`, title: post.title, description: post.description, publishedTime: post.date, authors: ["Kanishk Pansari"], images: [{ url: "/og.png", width: 1200, height: 630, alt: post.title }] },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: ["/og.png"] },
+  }
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {

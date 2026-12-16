@@ -1,0 +1,68 @@
+---
+title: "Bali Trail: A Trip App That Has to Work Without Signal"
+date: "2026-11-09"
+description: "A private trip companion on Cloudflare Workers and D1 with no framework and no passwords. What offline-first cost me in sync rules, why a name is the whole login, and where the design is still weak."
+tags: ["Cloudflare Workers", "D1", "PWA", "Offline First", "Service Worker", "JavaScript"]
+---
+
+The most important rule I wrote for this app is one line in the service worker: `url.pathname.startsWith('/api/')` returns early and never touches the cache. Everything else in Bali Trail is built around the fact that a phone on a trip loses signal at exactly the wrong moments, and that rule is what keeps the cache from pretending to be the server.
+
+Bali Trail is a private trip companion for a family holiday in Bali in November 2026. There are 17 stops, from the departure airport to the return home. You tap a stop when you reach it, the card flips, and the back lets you add photos and write a memory. It is a PWA served by a single Cloudflare Worker with a D1 database behind it. The frontend is plain ES modules, no framework, and the whole thing is roughly 1,200 lines of JavaScript.
+
+---
+
+## Offline Is the Default, Not the Fallback
+
+I did not build a web app and then add offline support. I built local state first and treated the server as a place to copy it to.
+
+State lives in `localStorage`: the session, the progress per stop, drafts, and an outbox that records which stops have a pending put or delete and which photo deletions are waiting. Photo bytes live in IndexedDB, because a few megabytes of JPEG does not belong in `localStorage`. A mutation changes local state, persists it, notifies the UI, and then calls `sync()`. If there is no connection, sync sets the status to offline and returns. Nothing the user does waits on the network.
+
+When a connection exists, sync runs four steps in a fixed order: push queued progress, upload photos that are not yet marked uploaded, push photo deletions, then pull the server state and merge. Any failure leaves the outbox intact, so the next attempt starts from the same place. It retries on the browser's `online` event and whenever the tab becomes visible again.
+
+The service worker handles the shell. Code, HTML, CSS and the manifest are network-first with a 3.5 second abort, so an update lands quickly when there is signal and the cached copy takes over when there is not. Images and fonts are cache-first. The install step precaches the shell, every font file and all 16 place photos (the layover reappears on the way home and reuses its photo). A small `build.py` assembles the page and stamps the worker with the git short hash and a timestamp, which is what makes a deploy invalidate the old shell.
+
+---
+
+## A Name Is the Whole Login
+
+The accounts are the part I am least comfortable defending, so I will describe them exactly.
+
+There is no password and no email. You type a name, the Worker lowercases and collapses whitespace into a `name_key`, and looks for a user with that key. If there is none, it creates one. Either way it generates 24 random bytes, returns them as a bearer token, and stores only the SHA-256 hash of the token. Every other route requires that token.
+
+I chose this because the audience is a handful of family members on a trip, and a signup form with a reset flow would have been the worst screen in the app. It also means that if a phone loses its token, or the app is first opened offline, the client just calls join again with the saved name and gets a fresh token for the same user. The offline path even works before the account exists: if the first join fails with a network error, the app keeps the name, lets you carry on, and creates the account on the next sync.
+
+The cost is plain. Anyone who types your name gets your check-ins, your notes and your photos. Names are unique, so it is also first come, first served. For a private link shared inside one family that was an acceptable trade. It is not something I would put in front of strangers, and the app is not built to be.
+
+---
+
+## Merging Without a Server Clock
+
+Two phones can edit the same stop. The rule is last write wins per stop, decided by a client-supplied `updated_at`. On the server it is one SQL statement: an upsert on `(user_id, stop_id)` whose `DO UPDATE` carries `WHERE excluded.updated_at >= progress.updated_at`. A stale write from a phone that was offline for a day simply does not apply. On the client, the pull step skips any stop that still has a pending local change, and otherwise takes the remote record only if its timestamp is newer.
+
+This is a deliberately small model, and it has a known hole that I can read straight out of the code. Deleting a check-in sends an unconditional `DELETE` with no timestamp, so a stale delete beats a newer edit. The timestamps also come from the phones, so a phone with a wrong clock can win when it should not. For one family and seventeen rows each, I accepted both.
+
+Undo complicated this. Every check-in can be undone, and undo keeps the photos and moves the note into a draft so a redo restores everything. That makes undo a delete followed, possibly, by a put, so the outbox holds the last intent per stop rather than a log of every tap.
+
+---
+
+## Photos Are Blobs in the Database
+
+Photos go into D1 as BLOB columns. That is not how I would store media at scale, and the limits I had to invent show it: the Worker rejects anything over 1.5 MB, accepts only JPEG, PNG and WebP, and caps each user at 300 photos.
+
+To stay under those limits the client shrinks every image before storing it: draw to a canvas with the longest side at 1,600 pixels, encode as JPEG at quality 0.82, and if the result is still over 1.4 MB, re-encode at 0.6. Photos are stored locally first and uploaded in the sync step, and `INSERT OR IGNORE` on a client-generated id makes a retried upload harmless. Photo reads are cached as `private, immutable`, since an id never changes content.
+
+Getting photos back out was its own problem. On a phone, the share sheet is the way to reach the camera roll, so the app calls `navigator.share` with files when `canShare` allows it and falls back to a download otherwise. For "download everything" I wrote a store-only ZIP writer in 22 lines, with a CRC-32 table, rather than pull in a library for one button. Captures taken straight from the camera get a toast with a Save to Photos action.
+
+The place photos on the cards come from Wikimedia Commons, and each carries its artist and licence in a `credits.json` that the card renders as a credit line. The search script filters to reusable licences first.
+
+---
+
+## What I Tested, and What I Did Not
+
+There is no unit test suite. `package.json` still says `no test specified`. What exists is a folder of Playwright scripts that drive the real app in a mobile Chrome profile.
+
+The end-to-end script joins, checks in, uploads two photos, writes a note, then switches the browser context offline, reloads, and keeps going: it checks that the trail still renders, checks in another stop, adds a photo, and reads the sync chip. A second script stubs `navigator.share` so the save path can be asserted without a phone. A third audits six viewport sizes, including landscape, and flags tappable elements under about 44 pixels, clipped labels, horizontal overflow, and a primary button that falls off the screen.
+
+That audit is why two of the later commits exist. One makes a landscape layout and enlarges the tap targets on the photo credits and the note actions. Another removes the focus ring from the stop title. The title is focused in code on every card change so a screen reader announces the stop, but it is not a control, so a visible ring on it was noise. Motion respects `prefers-reduced-motion`.
+
+What I did not test is a long trip's worth of real use. I have no measurements for D1 under concurrent writes, no test of two devices racing the same stop, and no check of how the 300-photo cap feels on the ninth day. The repo holds six commits, all from one day, and a prototype that was rewritten into the version that shipped.

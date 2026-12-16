@@ -6,11 +6,11 @@ import { Loader2, ArrowRight, Check } from "lucide-react"
 const EMAIL = "kanishkpansari1217@gmail.com"
 
 const SERVICES = [
-  { value: "ai_chatbot", label: "AI chatbot for my business" },
+  { value: "ai_chatbot", label: "RAG document Q&A or AI chatbot" },
   { value: "machine_learning", label: "Machine learning and data science" },
-  { value: "web_development", label: "Website or web app development" },
+  { value: "web_development", label: "Website, web app or mobile app" },
   { value: "ai_dashboard", label: "AI dashboards and analytics" },
-  { value: "automation", label: "Business automation (email, sheets, WhatsApp)" },
+  { value: "automation", label: "Workflow automation (make.com, n8n, Apps Script)" },
   { value: "other", label: "Something else" },
 ] as const
 

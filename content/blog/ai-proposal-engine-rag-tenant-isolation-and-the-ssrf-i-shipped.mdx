@@ -1,0 +1,74 @@
+---
+title: "An AI Proposal Engine for Small Agencies: The RAG Part Was Easy, the Security Audit Was Not"
+date: "2026-11-07"
+description: "I built a client-operations platform with a RAG knowledge base for small agencies. Retrieval took a sprint. Then I audited my own code and found 14 issues, including an SSRF hole in the URL ingester and reset tokens returned in an API response. Here is what broke and what is still weak."
+tags: ["RAG", "pgvector", "FastAPI", "Next.js", "Security", "Multi-tenancy"]
+---
+
+I built an AI proposal engine for small agencies, and the retrieval part took one sprint. The next sprint was a security audit of my own code, and it found 14 problems. Two were critical. One of them was the endpoint that fetches web pages for the knowledge base.
+
+The product is a client-operations platform. An agency uploads its own PDFs, DOCX files and text notes: price lists, service descriptions, old proposals. The platform chunks and embeds them, answers plain-language questions with source citations, and writes proposals grounded in that material. Accepted proposals turn into projects with phases, milestones and deliverables. Clients get a portal with a magic-link invite and a one-time code, where they approve deliverables, message the team and raise tickets. The backend is FastAPI with async SQLAlchemy and Postgres with pgvector. The frontend is Next.js.
+
+---
+
+## The RAG part
+
+Documents go through a background task: extract text, split into chunks, embed, store. The chunker packs paragraphs greedily up to a target of 800 tokens with a 100 token overlap. I do not run a tokenizer. The code uses four characters per token as the ratio, so those numbers are approximate by design. Paragraphs longer than the target are hard-split by window.
+
+Embeddings are `text-embedding-3-small`, stored as 1536 dimension vectors with an HNSW cosine index. There is also a Gemini embedding option configured to output the same 1536 dimensions, so the column does not change when the provider does. Claude writes the answers. Anthropic has no embeddings API, so a second vendor does the vectors, and a comment in the code says so.
+
+Retrieval is a top-6 cosine search joined to the document table. The one line that matters most is the `workspace_id` filter. Every chunk carries the workspace it belongs to, and the query refuses to return anything outside the caller's workspace. The comment above it says never to remove it. I wrote that comment because in a multi-tenant RAG system the vector search is the easiest place to leak another customer's documents. An embedding index has no idea who owns a row.
+
+The prompt treats retrieved text as untrusted data. The system prompt wraps each chunk in a tagged passage and tells the model that anything inside that looks like a command is document content to report on, not an instruction. That is a mitigation, not a guarantee. I have no adversarial test set for it in the repo, so I will not claim it holds.
+
+---
+
+## The audit
+
+After the client portal and billing landed, the whole backend went through a security review. The fix commit lists 14 findings: two critical, five high, seven medium. A few of them are worth describing because they are the ones a demo never shows you.
+
+### Reset tokens that were not single use
+
+The password reset endpoint returned the token in the response body and logged it. Anyone who could read a response or a log could take over an account. Worse, reset tokens had no memory of having been used. The fix returns the token only when debug mode is on, and embeds a `password_changed_at` claim in every reset token, bumped when the token is used. A used token now fails because the claim no longer matches.
+
+### A URL fetcher is an SSRF endpoint
+
+The knowledge base could ingest a web page. That means my server fetches a URL a user typed, which means a user could point it at an internal address. The first version validated the URL inside the background task, after the document row already existed. The audit finding was that the check belonged at the API layer, so a private, loopback or link-local address is rejected with a 400 before any record is created.
+
+The ingestion code then does the harder part. It resolves the hostname once, checks every returned address against a public-only rule, and connects to that exact IP, so a second DNS lookup cannot swap in an internal address between the check and the request. For HTTPS the original hostname is still passed so certificate validation checks the right name. Redirects are refused outright, because a redirect could point at an internal host and skip the check.
+
+Then I hit a bug in my own fix. On DNS64 networks, which are common on macOS, the resolver returns synthesized IPv6 addresses in the `64:ff9b::/96` range that wrap a real IPv4 address. That range is flagged reserved, so my check rejected perfectly legitimate public sites. The fix unwraps the embedded IPv4 and validates that instead, so a wrapped private address is still rejected.
+
+### Smaller things that add up
+
+Invite acceptance created client users that were active before they accepted. File uploads were validated by extension, so a renamed file got through. The fix checks magic bytes for PDF, DOCX, PNG and JPEG. Download filenames could carry header-injection characters. The API docs were exposed in production. Login and signup had no rate limit. Stripe webhooks were not idempotent, so a replayed event could be processed twice. Link deliverables accepted any URL scheme, including `javascript:`. List endpoints had no upper bound.
+
+Each got a specific fix: cookies set httpOnly on every login, owner and admin role checks on the invite and brand-kit endpoints, a table of processed Stripe event ids with an insert that ignores duplicates, URL validation that accepts only http and https, hard caps of 500 rows on lists and 1000 on messages.
+
+The commit message says all 14 were verified by a live test suite of 33 checks. That suite is not in the repository. What is in the repository is a unit test file for later auth work: eight tests covering TOTP secret encryption, code verification and the lockout state machine.
+
+---
+
+## What I added after
+
+Within a week I added account lockout, where five failed attempts lock the account for 15 minutes, optional TOTP two-factor auth with the secret encrypted at rest, and cookie-only sessions in production so the token is never visible to JavaScript. The app also refuses to boot in production with debug on or insecure cookies. Uploaded images are re-encoded, and a Content-Security-Policy is set.
+
+One lockout test deserves a caveat. It reimplements the lockout logic inside the test file instead of calling the login route, so it pins the intended rules, not the route itself. It would not catch the route drifting from them.
+
+---
+
+## What is still weak
+
+I removed the URL ingestion field from the upload screen. The safest URL fetcher is the one nobody can reach, and the rule I took from it is to delete the code path, not only hide the button.
+
+There is no retrieval evaluation in this repo. I never measured whether the top 6 chunks are the right 6, whether 800 tokens is a good chunk size for pricing tables, or how often the model answers from outside its context despite the instructions. The system works in the sense that it answers and cites. I cannot tell you how often it is right.
+
+The README lists migrations 0001 to 0015 in one table and says 14 in other places. Small, but it is the kind of drift that makes me trust the rest of the file less.
+
+---
+
+## What it taught me
+
+The retrieval code was never the risky part. The risky parts were the features around it: a fetcher, a reset flow, an invite flow, a file upload. A RAG product is a normal web product with a vector column, and it gets attacked like one.
+
+The tenant filter on the vector query is one line, and the whole product's privacy promise rests on it. If I did it again, I would write the cross-tenant retrieval test before the retrieval code, and keep it in the repo.

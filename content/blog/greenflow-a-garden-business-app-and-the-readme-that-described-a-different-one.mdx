@@ -1,0 +1,70 @@
+---
+title: "GreenFlow: A Prototype and the README That Described a Different App"
+date: "2026-02-19"
+description: "A hydroponics garden-subscription site for a business in Ahmedabad. The README described a Flask app with one set of prices. The code was a Streamlit app with another. What I learned from a prototype where most buttons only look like they work."
+tags: ["Python", "Streamlit", "Flask", "HTML", "CSS", "Prototyping"]
+---
+
+The README says GreenFlow is a Flask app. It says templates live in a `templates/` folder and that passwords are hashed in Flask sessions. The repo has no `templates/` folder, and the app is written in Streamlit.
+
+That mismatch is the most useful thing in the project, so I will start there.
+
+GreenFlow is a prototype for a hydroponic garden installation and subscription business in Ahmedabad, India. The idea: people with a balcony or terrace book a consultation, get a system installed, then track the garden from a dashboard and pay a monthly fee for support. I built it as a working demo of that flow, not a production service, and the history shows I was figuring out the product while I built it.
+
+---
+
+## Two Apps, One README
+
+On 8 February a 484-line Python file went up, and the README followed the same day at 162 lines, describing a Flask site with REST endpoints: `/api/register`, `/api/login`, `/api/garden/create`, `/api/chat`, `/api/subscribe` and so on. It lists three packages: a 40-plant Balcony Starter at ₹3,000, a 60-plant Balcony Premium at ₹4,500 and a 100-plant Terrace Garden at ₹6,000. It adds a ₹200 consultation and a ₹499 monthly subscription.
+
+The code that remained was different. After a rename and a commit that deleted 483 lines from the renamed file, the surviving `app.py` (265 lines at upload) was a Streamlit app. Its packages are a Starter Kit at ₹9,999 for 4 plants, a Professional Setup at ₹24,999 for 12 plants, and a Commercial System at ₹59,999 for 30 plants. The two sets of numbers do not match in plants, in price, or in what kind of customer they describe.
+
+I never reconciled them. `requirements.txt` pins Flask 3.0.0 and Werkzeug 3.0.1 and lists Streamlit with no version, which is exactly what you get when two decisions are both half-made. I cannot say from the repo which pricing was the real one. What I can say is that the README was written for an earlier idea and never updated, and a reader who trusted it would have expected a Flask server and a `templates/` folder that do not exist.
+
+A README is a claim about the code. Mine had stopped being true the day the framework changed, and nothing in the workflow would have caught it.
+
+---
+
+## What the Prototype Actually Does
+
+The Streamlit app has a login and register screen, then a sidebar with Dashboard, My Garden, Store, AI Expert, Consultation and Settings.
+
+**My Garden** is the part I am happiest with. A small plant database holds five crops with days to harvest, a pH range and a care tip: cherry tomatoes (60 days), spinach (40), lettuce (30), strawberry (90) and basil (25). Each plant in a user's garden stores its planting date. The page computes days elapsed against days to harvest, draws a progress bar, and flips to "Ready to Harvest" at 100%. The state is a timestamp and a lookup, so there is nothing to keep in sync, and it is correct by construction.
+
+**The chatbot** is a dictionary of keywords and canned answers. It lowercases the input and returns the first key found as a substring. It adds a half-second sleep to look like it is thinking. It is not AI, and the README's own production notes say to add real models later. It also has a flaw I can see from reading it: because it matches substrings in dictionary order, a question like "what is the water pH" returns the water answer, not the pH one, and any word containing "ph" can trigger the pH reply.
+
+---
+
+## The Buttons That Do Nothing
+
+This is the part I would want a reviewer to see. A lot of the app only looks finished.
+
+The dashboard readings, 24°C, 65% humidity, pH 6.2 and 850 ppm, are hardcoded strings, and so is the "tank at 40%" alert and the four-point growth chart. The Buy button on the Store shows balloons and says the kit will be shipped, but no order is stored and no payment is taken. The Consultation form shows a confirmation and a reference ID that is a random number between 1000 and 9999, and tells the user the team will be in touch within 24 hours. Nothing is saved or sent, so that promise is false as written.
+
+The login is the weakest piece. Users live in Streamlit session state, so they vanish on a refresh. Passwords are compared as plain text. The README says passwords are hashed, and in this code they are not. There is also a hardcoded demo account shown on the login page. The Settings page tries to read an email from the user record, but registration never stores one, so it prints "N/A" for everyone.
+
+None of this is hidden in the README, which says data is held in memory and to swap in a database for production. But a prototype that confirms a booking it did not record is making a promise the code cannot keep. If I showed this to a real customer, that is the first thing I would fix, before any styling.
+
+---
+
+## The Restyle That Took Forty Commits
+
+Between 8 and 9 February there are around forty commits to `app2.py`, nearly all titled "Update app2.py". It is a trimmed-down copy of the app with a large block of injected CSS: a white background, the Outfit font, green buttons, hover lifts on cards, and a black sidebar.
+
+The CSS is full of `!important`, and the comments say why: "TEXT VISIBILITY FIX", "BUTTON STYLING FIX". Streamlit's default theme fought every colour I set, so I overrode selectors until the text was readable again. It works, and it is brittle, because those selectors target Streamlit's internal test IDs and will break when the framework changes them.
+
+Forty edits of one file with one message each also tell me something about my process. I was tuning by eye, pushing each tweak to see it, with no way to review a change. I would use a local run and a proper commit message now.
+
+---
+
+## The HTML Pages I Cannot Fully Explain
+
+The repo also has two large static pages, `greenflow-v6.html` (1,379 lines) and a second file named after a different brand (1,951 lines). The GreenFlow page has a hero, a four-step section, contact, a dashboard, analytics, a garden view, a store and a starter-packages section. Both are titled "Clean Energy Analytics", which is not what the Streamlit app is about. I cannot tell from the repo whether that was a template I reused, a pivot or a leftover. I am leaving it out of the story rather than guessing.
+
+---
+
+## What I Would Do Differently
+
+I would pick the framework before writing the README, or write the README last. I would settle one price list and keep it in a single place. I would build the booking form so it stores something, even to a local file, before letting it say "confirmed". And I would not describe a feature in documentation that the code does not have.
+
+What survived is a clear data model for the garden, a sensible page structure, and a list of everything a real version still needs: a database, real authentication, hashed passwords, payments, rate limiting and sensor data. The README lists those too. The difference is that now I can say which parts of the demo are real and which are set dressing.

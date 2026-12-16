@@ -3,10 +3,10 @@ import { getAllPosts } from "@/lib/blog"
 import Home from "@/components/home"
 
 const SITE = "https://kanishk-portfolio.pages.dev"
-const TITLE = "Kanishk Pansari: Data Science & AI Engineer"
-const OG_ALT = "Kanishk Pansari, Data Science & AI Engineer"
+const TITLE = "Kanishk Pansari: AI Engineer (RAG and Full-Stack) | Portfolio"
+const OG_ALT = "Kanishk Pansari, AI Engineer: RAG systems, full-stack and mobile apps"
 const DESCRIPTION =
-  "Kanishk Pansari builds AI chatbots, machine learning and data science projects, websites and web apps, AI dashboards, and business automation."
+  "Kanishk Pansari is an AI engineer in Ahmedabad, India. Portfolio of RAG systems on AWS, full-stack and mobile apps, ML models and workflow automation, with services and a blog."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -34,11 +34,13 @@ const GITHUB = "https://github.com/Kanishk1217"
 const LINKEDIN = "https://www.linkedin.com/in/kanishk-pansari-8b60a2356/"
 
 const SERVICES = [
-  "AI chatbot for my business",
-  "Machine learning and data science",
-  "Website or web app development",
-  "AI dashboards and analytics",
-  "Business automation (email, sheets, WhatsApp)",
+  "RAG document Q&A with citations",
+  "Website design and build",
+  "Mobile app (iOS and Android)",
+  "Predictive models and scoring APIs",
+  "Data dashboards and analytics",
+  "Workflow automation (make.com, n8n, Apps Script)",
+  "Full AI product build",
 ]
 
 const jsonLd = {
@@ -48,10 +50,34 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${SITE}/#person`,
       name: "Kanishk Pansari",
+      alternateName: ["Kanishk Pansari AI Engineer", "Kanishk Pansari Portfolio"],
       url: SITE,
+      image: `${SITE}/avatar.jpg`,
       email: EMAIL,
-      jobTitle: "Data Science & AI Engineer",
+      jobTitle: "AI Software Engineer",
+      description: DESCRIPTION,
+      worksFor: { "@type": "Organization", name: "Agility" },
+      alumniOf: { "@type": "CollegeOrUniversity", name: "New L J Institute of Engineering & Technology" },
+      address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", addressCountry: "IN" },
+      knowsAbout: ["Retrieval-augmented generation", "AI engineering", "Machine learning", "FastAPI", "Next.js", "Flutter", "AWS Lambda", "Workflow automation"],
       sameAs: [GITHUB, LINKEDIN],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: SITE,
+      name: "Kanishk Pansari",
+      description: DESCRIPTION,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE}/#person` },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${SITE}/#profile`,
+      url: SITE,
+      name: TITLE,
+      mainEntity: { "@id": `${SITE}/#person` },
+      isPartOf: { "@id": `${SITE}/#website` },
     },
     {
       "@type": "ProfessionalService",
@@ -59,6 +85,9 @@ const jsonLd = {
       name: "Kanishk Pansari",
       url: SITE,
       email: EMAIL,
+      image: `${SITE}/avatar.jpg`,
+      areaServed: "Worldwide",
+      address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", addressCountry: "IN" },
       founder: { "@id": `${SITE}/#person` },
       sameAs: [GITHUB, LINKEDIN],
       hasOfferCatalog: {
