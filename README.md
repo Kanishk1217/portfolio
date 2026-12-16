@@ -1,6 +1,6 @@
-# Kanishk Pansari — Portfolio
+# Kanishk Pansari: AI Engineer and UI/UX Designer
 
-Personal developer portfolio and technical blog. Showcases deployed data tools, full-stack web apps, and client projects. Includes technical writing on machine learning, data engineering, and product builds.
+Portfolio of Kanishk Pansari, an AI engineer and UI/UX designer in Ahmedabad, India. It shows RAG systems on AWS, full-stack and mobile apps, ML projects, automation, and design work (websites and product UI), plus a blog with project write-ups.
 
 **Live:** https://kanishk-portfolio.pages.dev/
 
@@ -11,8 +11,8 @@ Personal developer portfolio and technical blog. Showcases deployed data tools, 
 | Framework | Next.js (App Router) |
 | Language | TypeScript |
 | Content | MDX — blog posts and project write-ups |
-| Styling | Tailwind CSS + shadcn/ui |
-| Font | Geist (Vercel) |
+| Styling | Tailwind CSS 4 + Framer Motion |
+| Fonts | Playfair Display, Instrument Sans, JetBrains Mono |
 | Hosting | Cloudflare Pages + Cloudflare Workers |
 
 ## Project structure
