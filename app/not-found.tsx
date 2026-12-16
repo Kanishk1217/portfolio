@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div style={{ background: "#000", color: "#ededed", minHeight: "100vh" }}>
       <Nav />
-      <main className="max-w-[1200px] mx-auto px-8 pt-44 pb-24">
+      <main id="main" tabIndex={-1} className="focus:outline-none max-w-[1200px] mx-auto px-8 pt-44 pb-24">
         <p className="text-xs font-medium mb-8" style={{ color: "#999" }}>404</p>
         <h1 className="leading-[0.95] tracking-[-0.03em] mb-6"
           style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(44px, 7vw, 88px)" }}>

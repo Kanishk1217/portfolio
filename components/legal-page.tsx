@@ -7,7 +7,7 @@ export default function LegalPage({ title, updated, intro, sections }: { title: 
   return (
     <div style={{ background: "#000", color: "#ededed", minHeight: "100vh" }}>
       <Nav />
-      <main className="max-w-[760px] mx-auto px-8 pt-36 pb-24">
+      <main id="main" tabIndex={-1} className="focus:outline-none max-w-[760px] mx-auto px-8 pt-36 pb-24">
         <p className="text-xs font-medium mb-8" style={{ color: "#999" }}>Last updated {updated}</p>
         <h1 className="leading-[1] tracking-[-0.03em] mb-8"
           style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(40px, 6vw, 68px)" }}>

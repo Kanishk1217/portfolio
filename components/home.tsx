@@ -115,9 +115,11 @@ function SpotlightCard({ children, className = "", style }: { children: React.Re
 function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true })
+  const reduce = useReducedMotion()
   const [val, setVal] = useState(0)
   useEffect(() => {
     if (!inView) return
+    if (reduce) { setVal(to); return }
     let start = 0
     const tick = (ts: number) => {
       if (!start) start = ts
@@ -126,7 +128,7 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
       if (p < 1) requestAnimationFrame(tick)
     }
     requestAnimationFrame(tick)
-  }, [inView, to])
+  }, [inView, to, reduce])
   return <span ref={ref}>{val}{suffix}</span>
 }
 
@@ -146,8 +148,10 @@ const INSIGHT_LENGTHS = INSIGHTS.map(segs => segs.reduce((n, s) => n + s.t.lengt
 function HeroInsightStream() {
   const [lines, setLines] = useState<{ typed: number }[]>([])
   const [fade, setFade] = useState(false)
+  const reduce = useReducedMotion()
 
   useEffect(() => {
+    if (reduce) { setLines(INSIGHTS.map((_, i) => ({ typed: INSIGHT_LENGTHS[i] }))); return }
     let dead = false
     const wait = (ms: number) => new Promise<void>(res => setTimeout(res, ms))
 
@@ -181,7 +185,7 @@ function HeroInsightStream() {
 
     run()
     return () => { dead = true }
-  }, [])
+  }, [reduce])
 
   const renderLine = (segs: InsightSeg[], typed: number) => {
     let rem = typed
@@ -214,7 +218,7 @@ function HeroInsightStream() {
       >
         {lines.map((line, i) => (
           <div key={i} className="flex items-baseline gap-2.5">
-            <span className="flex-shrink-0" style={{ color: "#1e1e22" }}>→</span>
+            <span className="flex-shrink-0" style={{ color: "#777" }}>→</span>
             <span>
               {renderLine(INSIGHTS[i], line.typed)}
               {i === lines.length - 1 && (
@@ -1766,7 +1770,6 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
   return (
     <MotionConfig reducedMotion="user">
     <div style={{ color: "#ededed", minHeight: "100vh", background: "#000" }}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded">Skip to main content</a>
       <Nav />
       <main id="main" tabIndex={-1} className="focus:outline-none">
 
@@ -1852,7 +1855,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
           ].map((s, i) => (
             <FadeUp key={s.label} delay={i * 0.08}>
               <div className="px-8 py-10" style={{ background: "#000", borderRight: i < 3 ? "1px solid #1c1d22" : "none" }}>
-                <p className="text-[48px] font-bold leading-none mb-2 tracking-[-0.02em]"
+                <p className="text-[clamp(32px,9vw,48px)] font-bold leading-none mb-2 tracking-[-0.02em]"
                   style={{ fontFamily: "var(--font-playfair)", color: "#ededed" }}>
                   <Counter to={s.to} suffix={s.suffix} />
                 </p>
