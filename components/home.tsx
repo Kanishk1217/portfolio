@@ -582,17 +582,25 @@ function CreditScoringMockup() {
 }
 
 // ─── About Section ───────────────────────────────────────────────────────────
-const LEFT_GROUPS = ["AI and ML", "Backend and data"]
-const RIGHT_GROUPS = ["Design", "Cloud and tools", "Automation"]
+const LEFT_GROUPS = ["AI and ML", "Backend and data", "Automation"]
+const RIGHT_GROUPS = ["Design", "Cloud and tools"]
 
 const roles = [
   {
     title: "AI Software Engineer",
+    org: "Agility",
     when: "Jun 2026 – Present",
     body: "Engineering is the main work now, on client projects under NDA: a RAG system on AWS that answers from insurance documents with page and line citations, a client-operations platform with a knowledge base, and a Flutter mobile app with its Node.js API, and I design the interfaces for them.",
   },
   {
+    title: "Freelance AI Engineer and Designer",
+    org: "Independent",
+    when: "2025 – Present",
+    body: "Running my own practice: websites, product interfaces and AI systems for professional clients in law, hospitality, education and insurance, from first design to production. Client names are withheld.",
+  },
+  {
     title: "Marketing & Sales Associate",
+    org: "Agility",
     when: "Mar – Jun 2026",
     body: "Built the automation for email, content, YouTube asset production and outreach in Python, n8n and make.com, and ran structured B2B platform research and competitive analysis for global positioning.",
   },
@@ -667,7 +675,7 @@ function AboutSection() {
     { name: "Docker and CI", pct: 70 },
   ]
   const edu = [
-    { title: "Computer Science Engineering (AI-ML)", sub: "New L J Institute of Engineering & Technology · Ahmedabad", meta: "4th Year", year: "2023 – Present" },
+    { title: "Computer Science Engineering (AI-ML)", sub: "New L J Institute of Engineering & Technology · Ahmedabad", meta: "B.E.", year: "2023 – Present" },
     { title: "Engineering Plus: Python & Data Science", sub: "New LJ Institute · Certified", meta: "Completed", year: "2024" },
   ]
   const interests = ["Problem Solving", "Data Analysis", "Karate · Black Belt", "Japanese", "AI & ML"]
@@ -701,10 +709,11 @@ function AboutSection() {
 
           <FadeUp delay={0.08}>
             <p className="text-[15px] leading-[1.85] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
-              Final-year CSE (AI-ML) student in Ahmedabad, and AI Software Engineer at Agility.
-              I build RAG systems on AWS where every answer cites its source page and line, the Next.js,
-              FastAPI, Node.js and Flutter products around them, and ML models that are calibrated and
-              drift-monitored. I also design: websites, product screens and design systems, from Figma to shipped code. I started in marketing and sales, which is why I ask what an answer has to
+              Entrepreneur and freelancer in Ahmedabad with years of hands-on experience, and AI Software
+              Engineer at Agility. I have worked with professional clients across law, hospitality, education
+              and insurance: RAG systems on AWS where every answer cites its source page and line, the Next.js,
+              FastAPI, Node.js and Flutter products around them, and the interfaces, which I design myself from
+              Figma to shipped code. I started in marketing and sales, which is why I ask what an answer has to
               prove before I write the first query. Client work is under NDA; walkthroughs on request.
             </p>
           </FadeUp>
@@ -832,7 +841,7 @@ function AboutSection() {
                     <p className="text-xs" style={{ color: "#999" }}>{r.when}</p>
                     <span className="text-xs px-1.5 py-0.5"
                       style={{ color: "#fff", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 2, background: "rgba(255,255,255,0.03)" }}>
-                      Agility
+                      {r.org}
                     </span>
                   </div>
                 </div>

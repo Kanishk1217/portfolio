@@ -6,7 +6,7 @@ const SITE = "https://kanishk-portfolio.pages.dev"
 const TITLE = "Kanishk Pansari: AI Engineer and UI/UX Designer | Portfolio"
 const OG_ALT = "Kanishk Pansari, AI engineer who also designs: RAG systems, apps and websites"
 const DESCRIPTION =
-  "Kanishk Pansari is an AI engineer and UI/UX designer in Ahmedabad, India. RAG systems on AWS, full-stack and mobile apps, plus website and product design, with services and a blog."
+  "AI engineer, UI/UX designer and freelancer in Ahmedabad. RAG systems, full-stack and mobile apps, websites and product design for professional clients."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -54,7 +54,7 @@ const jsonLd = {
       url: SITE,
       image: `${SITE}/avatar.jpg`,
       email: EMAIL,
-      jobTitle: "AI Software Engineer and UI/UX Designer",
+      jobTitle: "AI Software Engineer, Freelance Engineer and UI/UX Designer",
       description: DESCRIPTION,
       worksFor: { "@type": "Organization", name: "Agility" },
       alumniOf: { "@type": "CollegeOrUniversity", name: "New L J Institute of Engineering & Technology" },

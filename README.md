@@ -1,6 +1,6 @@
 # Kanishk Pansari: AI Engineer and UI/UX Designer
 
-Portfolio of Kanishk Pansari, an AI engineer and UI/UX designer in Ahmedabad, India. It shows RAG systems on AWS, full-stack and mobile apps, ML projects, automation, and design work (websites and product UI), plus a blog with project write-ups.
+Portfolio of Kanishk Pansari, an AI engineer, UI/UX designer and freelancer in Ahmedabad, India. It shows RAG systems on AWS, full-stack and mobile apps, ML projects, automation, and design work (websites and product UI), plus a blog with project write-ups.
 
 **Live:** https://kanishk-portfolio.pages.dev/
 

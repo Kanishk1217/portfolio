@@ -10,7 +10,7 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 export const metadata: Metadata = {
   metadataBase: new URL("https://kanishk-portfolio.pages.dev"),
   title: { default: "Kanishk Pansari: AI Engineer and UI/UX Designer", template: "%s" },
-  description: "Kanishk Pansari is an AI engineer and UI/UX designer in Ahmedabad, India. RAG systems on AWS, full-stack and mobile apps, plus website and product design.",
+  description: "AI engineer, UI/UX designer and freelancer in Ahmedabad. RAG systems, full-stack and mobile apps, websites and product design for professional clients.",
   applicationName: "Kanishk Pansari",
   authors: [{ name: "Kanishk Pansari", url: "https://kanishk-portfolio.pages.dev" }],
   creator: "Kanishk Pansari",

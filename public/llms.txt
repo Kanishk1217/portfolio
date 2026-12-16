@@ -1,6 +1,6 @@
 # Kanishk Pansari
 
-> Kanishk Pansari is an AI engineer and UI/UX designer in Ahmedabad, India. He designs and builds websites and product interfaces, and builds RAG systems on AWS (answers that cite the page and line they came from), full-stack and mobile products, ML models and workflow automation. He works as an AI Software Engineer at Agility and takes freelance projects.
+> Kanishk Pansari is an entrepreneur, freelancer and AI engineer in Ahmedabad, India, with years of experience and many professional clients. He is an AI Software Engineer at Agility and a UI/UX designer. He designs and builds websites and product interfaces, and builds RAG systems on AWS (answers that cite the page and line they came from), full-stack and mobile products, ML models and workflow automation. He works as an AI Software Engineer at Agility and takes freelance projects.
 
 ## Key pages
 - [Portfolio](https://kanishk-portfolio.pages.dev/): selected work, design work (websites and product UI), skills, experience, writing and contact

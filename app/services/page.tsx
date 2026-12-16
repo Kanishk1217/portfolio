@@ -29,7 +29,7 @@ const process = [
 ]
 
 const faqs = [
-  { q: "Do you take freelance AI projects?", a: "Yes. I am an AI engineer at Agility and also take independent projects, up to 50 hours a week, on India time (IST). Client work is under NDA, so examples are anonymised and walkthroughs are on request." },
+  { q: "Do you take freelance AI projects?", a: "Yes. I run an independent practice with years of experience and many professional clients, alongside my role as AI Software Engineer at Agility. I take projects up to 50 hours a week, on India time (IST). Client work is under NDA, so examples are anonymised and walkthroughs are on request." },
   { q: "What does a RAG document Q&A system cost?", a: "Typically $3,200 to $6,500 over two to four weeks. That covers ingestion with an OCR fallback, retrieval, answers that cite the page and line they came from, a chat interface and deployment on AWS or Cloudflare." },
   { q: "How do the answers cite their sources?", a: "Documents are split into chunks that remember the page and line they started on. The model answers only from the retrieved chunks, and every value links back to its page and line. If a value appears in several places, all locations are listed." },
   { q: "Can you design the product as well as build it?", a: "Yes. I design the interfaces myself, from Figma to shipped code: websites, product screens and design systems. A website design and build typically costs $1,500 to $3,800 over one to three weeks." },
