@@ -31,6 +31,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <div style={{ background: "#000", color: "#ededed", minHeight: "100vh" }}>
       <Nav />
+      <main id="main" tabIndex={-1} className="focus:outline-none">
 
       {/* Post header */}
       <header className="max-w-[760px] mx-auto px-8 pt-36 pb-16">
@@ -49,7 +50,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="flex gap-1.5 mb-8">
             {post.tags.map(tag => (
               <span key={tag} className="text-xs px-2.5 py-1 rounded-full"
-                style={{ border: "1px solid #1c1d22", color: "#777" }}>
+                style={{ border: "1px solid #444", color: "#fff" }}>
                 {tag}
               </span>
             ))}
@@ -113,6 +114,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <footer className="max-w-[760px] mx-auto px-8 py-10" style={{ borderTop: "1px solid #1c1d22" }}>
         <p className="text-xs" style={{ color: "#aaa" }}>© 2026 Kanishk Pansari</p>
       </footer>
+      </main>
     </div>
   )
 }

@@ -31,8 +31,10 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
-  const link = "text-sm text-muted-foreground hover:text-foreground transition-colors"
+  const link = "py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
   return (
+    <>
+    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded">Skip to main content</a>
     <header
       className={`fixed top-0 left-0 right-0 z-50 h-14 flex items-center justify-between px-5 sm:px-8 transition-all duration-300 ${
         scrolled || open ? "bg-background/90 backdrop-blur-md border-b border-border" : "bg-transparent"
@@ -96,5 +98,6 @@ export default function Nav() {
         </div>
       )}
     </header>
+    </>
   )
 }

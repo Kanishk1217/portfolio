@@ -32,6 +32,7 @@ export default function ServicesPage() {
   return (
     <div style={{ background: "#000", color: "#ededed", minHeight: "100vh" }}>
       <Nav />
+      <main id="main" tabIndex={-1} className="focus:outline-none">
 
       {/* Hero */}
       <section className="max-w-[1200px] mx-auto px-8 pt-36 pb-24">
@@ -173,6 +174,7 @@ export default function ServicesPage() {
           <p className="text-xs" style={{ color: "#aaa" }}>© 2026 Kanishk Pansari</p>
         </div>
       </footer>
+      </main>
     </div>
   )
 }
