@@ -1676,9 +1676,9 @@ export function AutomationSection() {
               ))}
             </div>
           </div>
-          <div className="p-6 lg:p-8 flex flex-col justify-center" style={{ background: "#030303", borderLeft: "1px solid #1c1d22" }}>
-            <p className="text-xs font-medium tracking-widest mb-4" style={{ color: "#ccc" }}>Scenario map</p>
-            <ScenarioMap />
+          <div className="p-6 lg:p-8 flex flex-col justify-center border-t lg:border-t-0 lg:border-l min-w-0" style={{ background: "#030303", borderColor: "#1c1d22" }}>
+            <p className="text-xs font-medium tracking-widest mb-4" style={{ color: "#ccc" }}>Scenario map<span className="lg:hidden" style={{ color: "#999" }}> · swipe</span></p>
+            <div className="overflow-x-auto -mx-2 px-2"><div className="min-w-[480px] lg:min-w-0"><ScenarioMap /></div></div>
           </div>
         </div>
       </FadeUp>
@@ -1779,6 +1779,24 @@ function ProjectMockup({ p, i, n, progress }: {
   )
 }
 
+// Phones: render the desktop mockup at design size and scale it to the screen width.
+function FitMock({ Mockup, w = 760, h = 520 }: { Mockup: () => React.ReactElement; w?: number; h?: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [k, setK] = useState(0.5)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setK(el.clientWidth / w))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [w])
+  return (
+    <div ref={ref} className="relative w-full overflow-hidden rounded-lg" style={{ height: h * k, border: "1px solid #1c1d22", background: "#050505" }}>
+      <div style={{ width: w, height: h, transform: `scale(${k})`, transformOrigin: "top left", position: "relative" }}><Mockup /></div>
+    </div>
+  )
+}
+
 // ─── Work Section (scroll-scrubbed) ──────────────────────────────────────────
 export function WorkSection() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1802,8 +1820,27 @@ export function WorkSection() {
         </Reveal>
       </div>
 
+      {/* Phones and tablets: plain stacked projects, no pinned scroll */}
+      <div className="lg:hidden px-5 sm:px-8 pb-16 flex flex-col gap-14">
+        {projects.map(p => (
+          <article key={p.title}>
+            <FitMock Mockup={p.Mockup} />
+            <h3 className="mt-6 mb-1 leading-[1.05] tracking-[-0.02em]" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: 32, color: "#ededed" }}>{p.title}</h3>
+            <p className="text-xs mb-4" style={{ color: "#999" }}>{p.sub} · {p.year}</p>
+            <p className="text-[14px] leading-[1.75] mb-5" style={{ color: "#bbb" }}>{p.desc}</p>
+            <div className="flex flex-wrap gap-1.5 mb-5">
+              {p.tags.map(tag => <span key={tag} className="text-xs px-2.5 py-1 rounded-full" style={{ border: "1px solid #333", color: "#ccc" }}>{tag}</span>)}
+            </div>
+            <div className="flex items-center gap-4">
+              {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1.5 min-h-11" style={{ color: "#ccc" }}><SiGithub className="w-3.5 h-3.5" /> Source</a>}
+              {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 min-h-11 text-xs font-medium" style={{ background: "#fff", color: "#000", borderRadius: 3 }}>Live Demo <ExternalLink className="w-3 h-3" /></a>}
+            </div>
+          </article>
+        ))}
+      </div>
+
       {/* ~133vh of scroll per project */}
-      <div ref={containerRef} style={{ height: `${n * 133}vh` }}>
+      <div ref={containerRef} className="hidden lg:block" style={{ height: `${n * 133}vh` }}>
         <div className="sticky overflow-hidden" style={{ top: 56, height: "calc(100vh - 56px)" }}>
 
           {/* Full-viewport flex: text aligns to page grid, mockup fills right edge-to-edge */}
