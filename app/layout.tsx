@@ -9,12 +9,12 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kanishk-portfolio.pages.dev"),
-  title: { default: "Kanishk Pansari: AI Engineer (RAG and Full-Stack)", template: "%s" },
-  description: "Kanishk Pansari is an AI engineer in Ahmedabad, India. Portfolio of RAG systems on AWS, full-stack and mobile apps, ML models and automation.",
+  title: { default: "Kanishk Pansari: AI Engineer and UI/UX Designer", template: "%s" },
+  description: "Kanishk Pansari is an AI engineer and UI/UX designer in Ahmedabad, India. RAG systems on AWS, full-stack and mobile apps, plus website and product design.",
   applicationName: "Kanishk Pansari",
   authors: [{ name: "Kanishk Pansari", url: "https://kanishk-portfolio.pages.dev" }],
   creator: "Kanishk Pansari",
-  keywords: ["Kanishk Pansari", "Kanishk Pansari portfolio", "AI engineer", "RAG engineer", "full-stack developer", "AI engineer Ahmedabad"],
+  keywords: ["Kanishk Pansari", "Kanishk Pansari portfolio", "AI engineer", "RAG engineer", "full-stack developer", "AI engineer Ahmedabad", "UI/UX designer", "web designer Ahmedabad"],
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-icon.png" },
 }

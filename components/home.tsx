@@ -586,7 +586,7 @@ const roles = [
   {
     title: "AI Software Engineer",
     when: "Jun 2026 – Present",
-    body: "Engineering is the main work now, on client projects under NDA: a RAG system on AWS that answers from insurance documents with page and line citations, a client-operations platform with a knowledge base, and a Flutter mobile app with its Node.js API.",
+    body: "Engineering is the main work now, on client projects under NDA: a RAG system on AWS that answers from insurance documents with page and line citations, a client-operations platform with a knowledge base, and a Flutter mobile app with its Node.js API, and I design the interfaces for them.",
   },
   {
     title: "Marketing & Sales Associate",
@@ -660,6 +660,7 @@ function AboutSection() {
     { name: "Automation (make.com, n8n, Apps Script)", pct: 82 },
     { name: "AWS (Lambda, S3, Bedrock)", pct: 76 },
     { name: "Flutter and mobile", pct: 72 },
+    { name: "UI/UX and web design (Figma to code)", pct: 86 },
     { name: "Docker and CI", pct: 70 },
   ]
   const edu = [
@@ -670,7 +671,8 @@ function AboutSection() {
   const groups = [
     { title: "AI and ML", items: ["RAG", "Embeddings", "pgvector", "BM25", "Citations and grounding", "XGBoost", "LSTM", "SHAP", "Model calibration", "Fairness auditing", "Drift monitoring (PSI)", "Model governance"] },
     { title: "Backend and data", items: ["Node.js and Express", "Supabase", "Stripe", "Razorpay", "Plaid API", "Brevo", "API auth and rate limiting", "Pandas"] },
-    { title: "Cloud and tools", items: ["AWS Lambda", "S3", "Bedrock", "CloudWatch", "Cloudflare", "Vercel", "Render", "GitHub Actions", "Tailwind CSS", "Figma"] },
+    { title: "Cloud and tools", items: ["AWS Lambda", "S3", "Bedrock", "CloudWatch", "Cloudflare", "Vercel", "Render", "GitHub Actions", "Tailwind CSS"] },
+    { title: "Design", items: ["UI/UX design", "Figma", "Design systems", "Typography and layout", "Responsive and accessible UI", "Motion", "SEO-ready websites"] },
     { title: "Automation", items: ["make.com", "n8n", "Apps Script (Gmail and Sheets)", "LinkedIn content pipelines"] },
   ]
 
@@ -699,7 +701,7 @@ function AboutSection() {
               Final-year CSE (AI-ML) student in Ahmedabad, and AI Software Engineer at Agility.
               I build RAG systems on AWS where every answer cites its source page and line, the Next.js,
               FastAPI, Node.js and Flutter products around them, and ML models that are calibrated and
-              drift-monitored. I started in marketing and sales, which is why I ask what an answer has to
+              drift-monitored. I also design: websites, product screens and design systems, from Figma to shipped code. I started in marketing and sales, which is why I ask what an answer has to
               prove before I write the first query. Client work is under NDA; walkthroughs on request.
             </p>
           </FadeUp>
@@ -1802,7 +1804,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
               className="text-[17px] leading-[1.68] max-w-[400px] mb-10" style={{ color: "#ccc" }}>
               AI engineer. I build RAG systems that answer from your documents, with the{" "}
               <em style={{ color: "#fff", fontFamily: "var(--font-playfair)" }}>full-stack</em>
-              {" "}products around them.
+              {" "}products around them, and I design the interfaces too.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.6 }}

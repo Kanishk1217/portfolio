@@ -3,10 +3,10 @@ import { getAllPosts } from "@/lib/blog"
 import Home from "@/components/home"
 
 const SITE = "https://kanishk-portfolio.pages.dev"
-const TITLE = "Kanishk Pansari: AI Engineer (RAG and Full-Stack) | Portfolio"
-const OG_ALT = "Kanishk Pansari, AI Engineer: RAG systems, full-stack and mobile apps"
+const TITLE = "Kanishk Pansari: AI Engineer and UI/UX Designer | Portfolio"
+const OG_ALT = "Kanishk Pansari, AI engineer who also designs: RAG systems, apps and websites"
 const DESCRIPTION =
-  "Kanishk Pansari is an AI engineer in Ahmedabad, India. Portfolio of RAG systems on AWS, full-stack and mobile apps, ML models and workflow automation, with services and a blog."
+  "Kanishk Pansari is an AI engineer and UI/UX designer in Ahmedabad, India. RAG systems on AWS, full-stack and mobile apps, plus website and product design, with services and a blog."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -54,12 +54,12 @@ const jsonLd = {
       url: SITE,
       image: `${SITE}/avatar.jpg`,
       email: EMAIL,
-      jobTitle: "AI Software Engineer",
+      jobTitle: "AI Software Engineer and UI/UX Designer",
       description: DESCRIPTION,
       worksFor: { "@type": "Organization", name: "Agility" },
       alumniOf: { "@type": "CollegeOrUniversity", name: "New L J Institute of Engineering & Technology" },
       address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", addressCountry: "IN" },
-      knowsAbout: ["Retrieval-augmented generation", "AI engineering", "Machine learning", "FastAPI", "Next.js", "Flutter", "AWS Lambda", "Workflow automation"],
+      knowsAbout: ["UI/UX design", "Web design", "Design systems", "Figma", "Retrieval-augmented generation", "AI engineering", "Machine learning", "FastAPI", "Next.js", "Flutter", "AWS Lambda", "Workflow automation"],
       sameAs: [GITHUB, LINKEDIN],
     },
     {
