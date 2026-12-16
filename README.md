@@ -10,7 +10,7 @@ Portfolio of Kanishk Pansari, an AI engineer and UI/UX designer in Ahmedabad, In
 |-------|------------|
 | Framework | Next.js (App Router) |
 | Language | TypeScript |
-| Content | MDX — blog posts and project write-ups |
+| Content | MDX: blog posts and project write-ups |
 | Styling | Tailwind CSS 4 + Framer Motion |
 | Fonts | Playfair Display, Instrument Sans, JetBrains Mono |
 | Hosting | Cloudflare Pages + Cloudflare Workers |
@@ -23,7 +23,7 @@ portfolio/
 ├── components/       # Reusable UI components (shadcn/ui)
 ├── content/
 │   └── blog/         # MDX blog posts
-├── lib/              # Utilities — MDX parser, post metadata helpers
+├── lib/              # Utilities: MDX parser, post metadata helpers
 └── public/           # Static assets
 ```
 
