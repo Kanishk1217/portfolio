@@ -1824,7 +1824,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
           <div>
             <p className="text-[28px] leading-none tracking-[-0.02em] mb-4"
               style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
-              Let's work together.
+              Let&apos;s work together.
             </p>
             <a href="mailto:kanishkpansari1217@gmail.com" className="text-[12px] transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>
               kanishkpansari1217@gmail.com
