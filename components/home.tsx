@@ -1152,6 +1152,99 @@ function DesignWorkSection() {
   )
 }
 
+// ─── Technical systems and skills (client names deliberately omitted) ────────
+const systems = [
+  {
+    title: "Content automation pipeline",
+    status: "Running",
+    desc: "Add an Instagram or newsletter link to a sheet. The scenario scrapes the source, writes a blog post, commits it to GitHub, publishes it on the site and posts it to LinkedIn. No manual step in between.",
+    steps: ["Link in sheet", "Scrape source", "Generate blog", "Commit to GitHub", "Publish to site", "Post to LinkedIn"],
+    tags: ["make.com", "GitHub", "LinkedIn", "Automation"],
+  },
+  {
+    title: "Local model fine-tuning",
+    status: "In progress",
+    desc: "A small open model tuned on my own data, on my own machine. Every training row must carry provenance, the eval set is held out first, and the tune is kept only if it beats the base model on it.",
+    steps: ["Rows with provenance", "Held-out eval split", "LoRA on a small Qwen (MLX)", "Compare with base", "Keep only if better"],
+    tags: ["Python", "LoRA", "MLX", "Evaluation"],
+  },
+]
+
+// Levels are judged against shipped work on the résumé: 5 = daily, in production; 1 = learning.
+const skills: { name: string; level: number; proof: string }[] = [
+  { name: "Python", level: 5, proof: "RAG services, ML systems, automation" },
+  { name: "RAG and retrieval", level: 4, proof: "Cited answers on AWS, pgvector, BM25 from scratch" },
+  { name: "FastAPI and backend", level: 4, proof: "Auth, migrations, billing, security-audit fixes" },
+  { name: "TypeScript, React and Next.js", level: 4, proof: "Client apps and sites in production" },
+  { name: "Machine learning", level: 4, proof: "Calibrated, fairness-audited, drift-monitored credit model" },
+  { name: "SQL and PostgreSQL", level: 4, proof: "Schemas, migrations, pgvector" },
+  { name: "Automation (make.com, n8n)", level: 4, proof: "Content, email and outreach pipelines" },
+  { name: "AWS (Lambda, S3, Bedrock)", level: 3, proof: "Containerised retrieval service in production" },
+  { name: "Flutter and mobile", level: 3, proof: "iOS and Android app with billing" },
+  { name: "Docker and CI", level: 3, proof: "Containers, GitHub Actions" },
+  { name: "Model fine-tuning", level: 2, proof: "Pipeline built, first tune in progress" },
+]
+
+function SystemsSection() {
+  return (
+    <section id="systems" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
+      <FadeUp>
+        <h2 className="leading-[1] tracking-[-0.025em] mb-3"
+          style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px, 4vw, 48px)", color: "#ededed" }}>
+          Systems and skills
+        </h2>
+        <p className="text-[14px] leading-[1.8] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
+          What I run on my own, and how deep I go in each tool.
+        </p>
+      </FadeUp>
+      <div className="grid gap-10 md:grid-cols-5">
+        <div className="md:col-span-3 grid gap-10">
+          {systems.map((x, i) => (
+            <FadeUp key={x.title} delay={i * 0.05}>
+              <div className="p-6 mb-5" style={{ background: "#030303", border: "1px solid #1c1d22", borderRadius: 4 }}>
+                <ol className="grid gap-2" aria-label={`${x.title} steps`}>
+                  {x.steps.map((st, n) => (
+                    <li key={st} className="flex items-center gap-3 text-xs" style={{ color: "#ccc" }}>
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ border: "1px solid #333", color: "#999" }}>{n + 1}</span>
+                      {st}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="flex items-baseline gap-3 mb-1">
+                <h3 className="text-[15px]" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>{x.title}</h3>
+                <span className="text-xs" style={{ color: "#999" }}>{x.status}</span>
+              </div>
+              <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb", maxWidth: 520 }}>{x.desc}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {x.tags.map(t => (
+                  <span key={t} className="text-xs px-2.5 py-1 rounded-full" style={{ border: "1px solid #333", color: "#ccc" }}>{t}</span>
+                ))}
+              </div>
+            </FadeUp>
+          ))}
+        </div>
+        <FadeUp className="md:col-span-2">
+          <ul className="grid gap-5">
+            {skills.map(k => (
+              <li key={k.name}>
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <span className="text-[13px]" style={{ color: "#ededed" }}>{k.name}</span>
+                  <span className="text-xs" style={{ color: "#999" }}>{k.level} / 5</span>
+                </div>
+                <div className="h-[3px] mb-1.5" style={{ background: "#1c1d22" }} role="img" aria-label={`${k.name}: ${k.level} out of 5`}>
+                  <div className="h-full" style={{ width: `${k.level * 20}%`, background: "#ededed" }} />
+                </div>
+                <span className="text-xs" style={{ color: "#999" }}>{k.proof}</span>
+              </li>
+            ))}
+          </ul>
+        </FadeUp>
+      </div>
+    </section>
+  )
+}
+
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const projects = [
   {
@@ -1603,6 +1696,9 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
       {/* ══ DESIGN WORK */}
       <DesignWorkSection />
+
+      {/* ══ SYSTEMS AND SKILLS */}
+      <SystemsSection />
 
       {/* ══ AUTOMATION (internal tools) */}
       <AutomationSection />
