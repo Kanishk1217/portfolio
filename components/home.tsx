@@ -1113,10 +1113,19 @@ function CredentialsSection() {
 }
 
 // ─── Design work (client names deliberately omitted) ─────────────────────────
-const designWork = [
-  { src: "/design-work/wellness.jpg", alt: "Marketing site for a meditation app: dark night-sky hero with product cards", title: "Meditation app marketing site", role: "Design and front-end", tags: ["Next.js", "Tailwind CSS", "Motion"], note: "Product story, pricing and a schools page. Dark hero that resolves into a light reading surface." },
-  { src: "/design-work/law.jpg", alt: "Law firm website: editorial serif headline on a warm off-white page", title: "Law firm website", role: "Design and front-end", tags: ["Static site", "SEO", "Accessibility"], note: "Six pages, a compliance disclaimer gate, partner profiles and an enquiry flow. Serif-led and quiet." },
-  { src: "/design-work/resort.jpg", alt: "Resort website: oversized serif headline over a day and night image split", title: "Resort booking site", role: "Design and front-end", tags: ["Next.js", "Cloudflare", "Motion"], note: "Day and night modes in one hero, a direct-booking flow, and type that carries the page." },
+const SPAN = { 2: "md:col-span-2", 3: "md:col-span-3", 4: "md:col-span-4" } as const
+const designWork: { src: string; alt: string; title: string; role: string; tags: string[]; note: string; span: keyof typeof SPAN; pos?: "right" }[] = [
+  { span: 3, src: "/design-work/wellness.jpg", alt: "Marketing site for a meditation app: dark night-sky hero with product cards", title: "Meditation app marketing site", role: "Design and front-end", tags: ["Next.js", "Tailwind CSS", "Motion"], note: "Product story, pricing and a schools page. A dark hero that resolves into a light reading surface." },
+  { span: 3, src: "/design-work/law.jpg", alt: "Law firm website: editorial serif headline on a warm off-white page", title: "Law firm website", role: "Design and front-end", tags: ["Static site", "SEO"], note: "Six pages, a compliance disclaimer gate, partner profiles and an enquiry flow. Serif-led and quiet." },
+  { span: 2, src: "/design-work/resort.jpg", alt: "Resort website: oversized serif headline over a day and night image split", title: "Resort booking site", role: "Design and front-end", tags: ["Next.js", "Motion"], note: "Day and night in one hero, a direct-booking flow, and type that carries the page." },
+  { span: 2, src: "/design-work/ops-app.jpg", alt: "Operations dashboard with a kanban pipeline of quotes and orders; names blurred", title: "Operations dashboard redesign", role: "UX redesign", tags: ["Figma", "React", "Design system"], note: "Order pipeline board, quote generator and reports rebuilt around one workflow. Client data blurred." },
+  { span: 2, src: "/design-work/training-centre.jpg", alt: "Coaching institute website with a serif display headline on cream", title: "Coaching institute website", role: "Design and front-end", tags: ["HTML", "CSS", "Supabase"], note: "Faculty, courses, locations and an enquiry form for a civil services training centre." },
+  { span: 3, src: "/design-work/trip-app.jpg", alt: "Trip planner app with a Bali hero and a checklist card", title: "Bali Trail: trip planner app", role: "Product design and build", tags: ["PWA", "Cloudflare", "D1"], note: "A day-by-day trip companion with a pre-flight checklist, built as an installable app." },
+  { span: 3, src: "/design-work/itinerary.jpg", alt: "Editorial travel itinerary cover titled Discovery Bali", title: "Bali itinerary", role: "Editorial design", tags: ["HTML to PDF", "Typography"], note: "A printable itinerary laid out like a travel magazine, from cover to day pages." },
+  { span: 3, src: "/design-work/outreach-desk.jpg", alt: "Approval-first outreach tool: today view with message queue; names blurred", title: "Outreach Desk", role: "Product design", tags: ["Design comps", "Email"], note: "An approval-first tool: review each drafted message, approve, and nothing sends until you press the button." },
+  { pos: "right", span: 3, src: "/design-work/meeting-backgrounds.jpg", alt: "Light video call background with a soft geometric mark", title: "Meeting background set", role: "Visual design", tags: ["Brand", "1920x1080"], note: "Four light backgrounds for video calls, tunable in the browser before export." },
+  { span: 2, src: "/design-work/study-guide.jpg", alt: "Study guide site with a large headline: Learn it once, recall it fast", title: "Study guide site", role: "Design and front-end", tags: ["HTML", "CSS", "JS"], note: "Exam notes with a diagram per protocol and a memory hook for every list." },
+  { span: 4, src: "/design-work/legal-note.jpg", alt: "Typeset legal research note with a large serif title", title: "Legal research note", role: "Typesetting", tags: ["Editorial", "Print to PDF"], note: "A case-law note set like a journal article: serif title, running heads, and readable footnotes." },
 ]
 
 function DesignWorkSection() {
@@ -1127,19 +1136,19 @@ function DesignWorkSection() {
           style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px, 4vw, 48px)", color: "#ededed" }}>
           Design work
         </h2>
-        <p className="text-[14px] leading-[1.8] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
-          Websites I designed and built for clients. Names are withheld; walkthroughs on request.
+        <p className="text-[14px] leading-[1.8] mb-12" style={{ color: "#bbb", maxWidth: 560 }}>
+          Websites, apps and documents I designed and built. Client names and data are withheld; walkthroughs on request.
         </p>
       </FadeUp>
-      <div className="grid gap-10 md:grid-cols-5">
+      <div className="grid gap-x-8 gap-y-14 md:grid-cols-6">
         {designWork.map((w, i) => (
-          <FadeUp key={w.title} delay={i * 0.05} className={["md:col-span-3", "md:col-span-2", "md:col-span-3 md:col-start-3"][i]}>
+          <FadeUp key={w.title} delay={(i % 3) * 0.05} className={SPAN[w.span]}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={w.src} alt={w.alt} width={1440} height={900} loading="lazy"
-              className="w-full h-auto mb-5" style={{ border: "1px solid #1c1d22", borderRadius: 4 }} />
+            <img src={w.src} alt={w.alt} width={1400} height={875} loading="lazy"
+              className={`w-full aspect-[16/10] object-cover mb-5 ${w.pos === "right" ? "object-right-top" : "object-top"}`} style={{ border: "1px solid #1c1d22", borderRadius: 4 }} />
             <h3 className="text-[15px] mb-1" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>{w.title}</h3>
             <p className="text-xs mb-3" style={{ color: "#999" }}>{w.role}</p>
-            <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb" }}>{w.note}</p>
+            <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb", maxWidth: 520 }}>{w.note}</p>
             <div className="flex flex-wrap gap-1.5">
               {w.tags.map(t => (
                 <span key={t} className="text-xs px-2.5 py-1 rounded-full" style={{ border: "1px solid #333", color: "#ccc" }}>{t}</span>
@@ -1152,24 +1161,7 @@ function DesignWorkSection() {
   )
 }
 
-// ─── Technical systems and skills (client names deliberately omitted) ────────
-const systems = [
-  {
-    title: "Content automation pipeline",
-    status: "Running",
-    desc: "Add an Instagram or newsletter link to a sheet. The scenario scrapes the source, writes a blog post, commits it to GitHub, publishes it on the site and posts it to LinkedIn. No manual step in between.",
-    steps: ["Link in sheet", "Scrape source", "Generate blog", "Commit to GitHub", "Publish to site", "Post to LinkedIn"],
-    tags: ["make.com", "GitHub", "LinkedIn", "Automation"],
-  },
-  {
-    title: "Local model fine-tuning",
-    status: "In progress",
-    desc: "A small open model tuned on my own data, on my own machine. Every training row must carry provenance, the eval set is held out first, and the tune is kept only if it beats the base model on it.",
-    steps: ["Rows with provenance", "Held-out eval split", "LoRA on a small Qwen (MLX)", "Compare with base", "Keep only if better"],
-    tags: ["Python", "LoRA", "MLX", "Evaluation"],
-  },
-]
-
+// ─── Skills ──────────────────────────────────────────────────────────────────
 // Levels are judged against shipped work on the résumé: 5 = daily, in production; 1 = learning.
 const skills: { name: string; level: number; proof: string }[] = [
   { name: "Python", level: 5, proof: "RAG services, ML systems, automation" },
@@ -1182,66 +1174,77 @@ const skills: { name: string; level: number; proof: string }[] = [
   { name: "AWS (Lambda, S3, Bedrock)", level: 3, proof: "Containerised retrieval service in production" },
   { name: "Flutter and mobile", level: 3, proof: "iOS and Android app with billing" },
   { name: "Docker and CI", level: 3, proof: "Containers, GitHub Actions" },
-  { name: "Model fine-tuning", level: 2, proof: "Pipeline built, first tune in progress" },
+  { name: "Local model training", level: 2, proof: "Aura, a local model, in progress" },
 ]
 
-function SystemsSection() {
+function SkillsSection() {
   return (
-    <section id="systems" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
+    <section id="skills" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
       <FadeUp>
         <h2 className="leading-[1] tracking-[-0.025em] mb-3"
           style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px, 4vw, 48px)", color: "#ededed" }}>
-          Systems and skills
+          Skills
         </h2>
         <p className="text-[14px] leading-[1.8] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
-          What I run on my own, and how deep I go in each tool.
+          How deep I go in each tool, judged against what I have shipped.
         </p>
       </FadeUp>
-      <div className="grid gap-10 md:grid-cols-5">
-        <div className="md:col-span-3 grid gap-10">
-          {systems.map((x, i) => (
-            <FadeUp key={x.title} delay={i * 0.05}>
-              <div className="p-6 mb-5" style={{ background: "#030303", border: "1px solid #1c1d22", borderRadius: 4 }}>
-                <ol className="grid gap-2" aria-label={`${x.title} steps`}>
-                  {x.steps.map((st, n) => (
-                    <li key={st} className="flex items-center gap-3 text-xs" style={{ color: "#ccc" }}>
-                      <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ border: "1px solid #333", color: "#999" }}>{n + 1}</span>
-                      {st}
-                    </li>
-                  ))}
-                </ol>
+      <FadeUp>
+        <ul className="grid gap-x-16 gap-y-6 md:grid-cols-2">
+          {skills.map(k => (
+            <li key={k.name}>
+              <div className="flex items-baseline justify-between mb-1.5">
+                <span className="text-[13px]" style={{ color: "#ededed" }}>{k.name}</span>
+                <span className="text-xs" style={{ color: "#999" }}>{k.level} / 5</span>
               </div>
-              <div className="flex items-baseline gap-3 mb-1">
-                <h3 className="text-[15px]" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>{x.title}</h3>
-                <span className="text-xs" style={{ color: "#999" }}>{x.status}</span>
+              <div className="h-[3px] mb-1.5" style={{ background: "#1c1d22" }} role="img" aria-label={`${k.name}: ${k.level} out of 5`}>
+                <div className="h-full" style={{ width: `${k.level * 20}%`, background: "#ededed" }} />
               </div>
-              <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb", maxWidth: 520 }}>{x.desc}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {x.tags.map(t => (
-                  <span key={t} className="text-xs px-2.5 py-1 rounded-full" style={{ border: "1px solid #333", color: "#ccc" }}>{t}</span>
-                ))}
-              </div>
-            </FadeUp>
+              <span className="text-xs" style={{ color: "#999" }}>{k.proof}</span>
+            </li>
+          ))}
+        </ul>
+      </FadeUp>
+    </section>
+  )
+}
+
+function AuraMockup() {
+  const chat = [
+    { who: "you", text: "Summarise what changed in my notes this week." },
+    { who: "aura", text: "Three things: the retrieval notes were rewritten, two experiments were closed, and one open question is left on evaluation." },
+    { who: "you", text: "Which experiment should I run next?" },
+  ]
+  return (
+    <div className="flex flex-col h-full" style={{ background: "transparent" }}>
+      <WindowChrome title="aura · local" />
+      <div className="flex items-center justify-between px-4 py-2.5 flex-shrink-0" style={{ borderBottom: "1px solid #1c1d22", background: "#050505" }}>
+        <span className="font-mono text-[10px] font-bold" style={{ color: "#ededed", letterSpacing: "0.1em" }}>AURA</span>
+        <span className="font-mono text-[8px] px-2 py-1 rounded-[3px]" style={{ border: "1px solid #1c1d22", color: "#999" }}>on-device</span>
+      </div>
+      <div className="flex-1 px-4 py-4 space-y-3 overflow-hidden">
+        {chat.map((m, i) => (
+          <motion.div key={i} className={m.who === "you" ? "flex justify-end" : "flex justify-start"}
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.25, duration: 0.45 }}>
+            <p className="text-[10px] leading-[1.6] px-3 py-2 rounded-[6px] max-w-[78%]"
+              style={m.who === "you"
+                ? { background: "#ededed", color: "#050505" }
+                : { background: "#0a0a0a", border: "1px solid #1c1d22", color: "#ccc" }}>
+              {m.text}
+            </p>
+          </motion.div>
+        ))}
+        <div className="flex items-center gap-1 pl-1">
+          {[0, 1, 2].map(d => (
+            <motion.span key={d} className="w-1 h-1 rounded-full" style={{ background: "#f97316" }}
+              animate={{ opacity: [0.25, 1, 0.25] }} transition={{ delay: 1.2 + d * 0.15, duration: 1.1, repeat: Infinity }} />
           ))}
         </div>
-        <FadeUp className="md:col-span-2">
-          <ul className="grid gap-5">
-            {skills.map(k => (
-              <li key={k.name}>
-                <div className="flex items-baseline justify-between mb-1.5">
-                  <span className="text-[13px]" style={{ color: "#ededed" }}>{k.name}</span>
-                  <span className="text-xs" style={{ color: "#999" }}>{k.level} / 5</span>
-                </div>
-                <div className="h-[3px] mb-1.5" style={{ background: "#1c1d22" }} role="img" aria-label={`${k.name}: ${k.level} out of 5`}>
-                  <div className="h-full" style={{ width: `${k.level * 20}%`, background: "#ededed" }} />
-                </div>
-                <span className="text-xs" style={{ color: "#999" }}>{k.proof}</span>
-              </li>
-            ))}
-          </ul>
-        </FadeUp>
       </div>
-    </section>
+      <div className="px-4 py-3 flex-shrink-0" style={{ borderTop: "1px solid #1c1d22" }}>
+        <div className="font-mono text-[9px] px-3 py-2 rounded-[4px]" style={{ border: "1px solid #1c1d22", color: "#7a7a7a" }}>Ask Aura anything</div>
+      </div>
+    </div>
   )
 }
 
@@ -1286,6 +1289,16 @@ const projects = [
     link: "https://credit-scoring-ml.pages.dev/",
     github: "https://github.com/Kanishk1217/credit-scoring-ml",
     Mockup: CreditScoringMockup,
+  },
+  {
+    title: "Aura",
+    sub: "Local Language Model",
+    year: "2026",
+    desc: "A language model I am training to run on my own machine, with a chat interface on top. Built to keep the data local and to learn how a model is actually shaped, from the training data to the reply.",
+    tags: ["Python", "Model Training", "Local AI", "Evaluation"],
+    link: "",
+    github: "",
+    Mockup: AuraMockup,
   },
 ]
 
@@ -1401,6 +1414,50 @@ function AutomationSection() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </FadeUp>
+
+      <FadeUp>
+        <div className="rounded-xl grid grid-cols-1 lg:grid-cols-[1fr_380px] overflow-hidden mt-10"
+          style={{ border: "1px solid #1c1d22" }}>
+          <div className="p-8 lg:p-10">
+            <p className="text-xs font-medium mb-4" style={{ color: "#f97316" }}>
+              Internal tool · no public demo
+            </p>
+            <h3 className="text-[clamp(22px,2.6vw,30px)] leading-[1.15] tracking-[-0.02em] mb-2"
+              style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
+              Link to Blog to LinkedIn Pipeline
+            </h3>
+            <p className="text-xs mb-7" style={{ color: "#999" }}>
+              make.com · 2026
+            </p>
+            <p className="text-[14px] leading-[1.8] mb-6" style={{ color: "#bbb", maxWidth: 460 }}>
+              Drop an Instagram or newsletter link into a sheet. The scenario scrapes
+              the source, writes a blog post from it, commits the post to GitHub,
+              publishes it on the website, and posts it to LinkedIn.
+            </p>
+            <p className="text-[14px] leading-[1.8] mb-8" style={{ color: "#bbb", maxWidth: 460 }}>
+              One link in, one published post out, with no step in between to do by hand.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["make.com", "GitHub", "LinkedIn", "Google Sheets"].map(tag => (
+                <span key={tag} className="text-xs px-2.5 py-1 rounded-full"
+                  style={{ border: "1px solid #333", color: "#ccc" }}>{tag}</span>
+              ))}
+            </div>
+          </div>
+          <div className="p-6 lg:p-8 flex flex-col gap-3"
+            style={{ background: "#030303", borderLeft: "1px solid #1c1d22" }}>
+            <p className="text-xs font-medium tracking-widest mb-1" style={{ color: "#ccc" }}>Scenario run</p>
+            {["Link added to sheet", "Source scraped", "Blog post generated", "Committed to GitHub", "Published on website", "Posted to LinkedIn"].map((st, i) => (
+              <motion.div key={st} className="flex items-center gap-3"
+                initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+                transition={{ delay: 0.15 + i * 0.08, duration: 0.45 }}>
+                <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#22c55e" }} />
+                <span className="text-xs" style={{ color: "#bbb" }}>{st}</span>
+              </motion.div>
+            ))}
           </div>
         </div>
       </FadeUp>
@@ -1697,8 +1754,8 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
       {/* ══ DESIGN WORK */}
       <DesignWorkSection />
 
-      {/* ══ SYSTEMS AND SKILLS */}
-      <SystemsSection />
+      {/* ══ SKILLS */}
+      <SkillsSection />
 
       {/* ══ AUTOMATION (internal tools) */}
       <AutomationSection />
