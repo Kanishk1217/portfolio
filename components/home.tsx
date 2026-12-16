@@ -578,6 +578,58 @@ function CreditScoringMockup() {
 }
 
 // ─── About Section ───────────────────────────────────────────────────────────
+const roles = [
+  {
+    title: "AI Software Engineer",
+    when: "Jun 2026 – Present",
+    body: "Engineering is the main work now, on client projects under NDA: a RAG system on AWS that answers from insurance documents with page and line citations, a client-operations platform with a knowledge base, and a Flutter mobile app with its Node.js API.",
+  },
+  {
+    title: "Marketing & Sales Associate",
+    when: "Mar – Jun 2026",
+    body: "Built the automation for email, content, YouTube asset production and outreach in Python, n8n and make.com, and ran structured B2B platform research and competitive analysis for global positioning.",
+  },
+]
+
+const ragSteps = [
+  { k: "Ingest", d: "PDFs and spreadsheets come in. When a page has no text layer, OCR takes over so nothing is silently skipped.", out: "scan  policy.pdf  ->  pages read, OCR fallback where needed" },
+  { k: "Chunk", d: "Token-based chunks that remember the page and line they started on, so a source can always be pointed to.", out: "chunk 17  ->  p.12, l.4 to l.19" },
+  { k: "Embed", d: "An embedding model runs inside the Lambda container. Vectors are stored in S3, with no third-party call per chunk.", out: "embed  chunk 17  ->  vector in S3" },
+  { k: "Retrieve", d: "Vector search finds the likely chunks. Retrieval runs as its own containerised Lambda, so it scales apart from the chat.", out: "query  ->  top matching chunks, ranked" },
+  { k: "Cite", d: "Models on Amazon Bedrock answer from those chunks only. Every value links to its page and line, and all locations are listed when a value repeats.", out: "answer  ->  value [p.3, l.8] [p.41, l.2]" },
+]
+
+// Interactive: how a question gets answered. Fills the About column and shows the system, not just the skill names.
+function RagExplorer() {
+  const [on, setOn] = useState(4)
+  const st = ragSteps[on]
+  return (
+    <div style={{ border: "1px solid #1c1d22", borderRadius: 3, background: "#050505" }}>
+      <div className="px-5 pt-5">
+        <p className="text-xs font-medium mb-1" style={{ color: "#ccc" }}>How a question gets answered</p>
+        <p className="text-xs" style={{ color: "#999" }}>The RAG system I work on, one step at a time. Select a step.</p>
+      </div>
+      <div className="flex mt-4 px-5" role="group" aria-label="RAG pipeline steps">
+        {ragSteps.map((x, i) => (
+          <button key={x.k} type="button" aria-pressed={on === i} onClick={() => setOn(i)}
+            className="flex-1 text-left pb-3 pt-1 cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white"
+            style={{ borderBottom: `2px solid ${on === i ? "#fff" : i < on ? "#555" : "#1c1d22"}`, color: on === i ? "#fff" : "#999" }}>
+            <span className="block font-mono text-[10px] mb-0.5">0{i + 1}</span>
+            <span className="block text-[12px]">{x.k}</span>
+          </button>
+        ))}
+      </div>
+      <div className="px-5 py-5" style={{ minHeight: 178 }}>
+        <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb" }}>{st.d}</p>
+        <p className="font-mono text-[11px] leading-[1.6] px-3 py-2.5" style={{ background: "#000", border: "1px solid #1c1d22", color: "#ccc", borderRadius: 2 }}>
+          <span style={{ color: "#f97316" }}>&gt; </span>{st.out}
+        </p>
+        <p className="text-[11px] mt-2" style={{ color: "#999" }}>Illustrative output.</p>
+      </div>
+    </div>
+  )
+}
+
 function AboutSection() {
   const stack = [
     { name: "Python", Icon: SiPython },
@@ -640,10 +692,11 @@ function AboutSection() {
 
           <FadeUp delay={0.08}>
             <p className="text-[15px] leading-[1.85] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
-              Live tools with real users, not notebooks that live on my machine.
-              At Agility I engineer RAG systems on AWS and the full-stack and mobile products around them.
-              I started on the marketing and sales side, which is why I ask what a system has to answer
-              before I write the first query.
+              Final-year CSE (AI-ML) student in Ahmedabad, and AI Software Engineer at Agility.
+              I build RAG systems on AWS where every answer cites its source page and line, the Next.js,
+              FastAPI, Node.js and Flutter products around them, and ML models that are calibrated and
+              drift-monitored. I started in marketing and sales, which is why I ask what an answer has to
+              prove before I write the first query. Client work is under NDA; walkthroughs on request.
             </p>
           </FadeUp>
 
@@ -749,39 +802,34 @@ function AboutSection() {
 
           <FadeUp delay={0.14}>
             <p className="text-xs font-medium mb-5" style={{ color: "#bbb" }}>Experience</p>
-            <motion.div
-              className="group relative py-5 cursor-default overflow-hidden"
-              style={{ borderTop: "1px solid #181818", borderBottom: "1px solid #181818" }}
-              whileHover={{ x: 6 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-            >
-              <motion.div
-                className="absolute left-0 inset-y-0"
-                initial={{ scaleY: 0 }}
-                whileHover={{ scaleY: 1 }}
-                transition={{ duration: 0.22 }}
-                style={{ width: 2, background: "#fff", transformOrigin: "top", borderRadius: 1 }}
-              />
-              <div className="flex items-start justify-between gap-6 mb-3">
-                <div>
+            {roles.map((r, ri) => (
+              <motion.div key={r.title}
+                className="group relative py-5 cursor-default overflow-hidden"
+                style={{ borderTop: ri === 0 ? "1px solid #181818" : "none", borderBottom: "1px solid #181818" }}
+                whileHover={{ x: 6 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+              >
+                <motion.div
+                  className="absolute left-0 inset-y-0"
+                  initial={{ scaleY: 0 }}
+                  whileHover={{ scaleY: 1 }}
+                  transition={{ duration: 0.22 }}
+                  style={{ width: 2, background: "#fff", transformOrigin: "top", borderRadius: 1 }}
+                />
+                <div className="mb-3">
                   <p className="text-[14px] font-medium mb-1 transition-colors duration-200 group-hover:text-white"
-                    style={{ color: "#e0e0e0" }}>AI Software Engineer</p>
+                    style={{ color: "#e0e0e0" }}>{r.title}</p>
                   <div className="flex items-center gap-2">
-                    <p className="text-xs" style={{ color: "#999" }}>2026 – Present</p>
+                    <p className="text-xs" style={{ color: "#999" }}>{r.when}</p>
                     <span className="text-xs px-1.5 py-0.5"
                       style={{ color: "#fff", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 2, background: "rgba(255,255,255,0.03)" }}>
                       Agility
                     </span>
                   </div>
                 </div>
-              </div>
-              <p className="text-[13px] leading-relaxed" style={{ color: "#bbb" }}>
-                Engineering is the main work now: RAG systems on AWS, a client-operations platform with a knowledge base,
-                and a mobile app with its API, all on client projects under NDA. I started in marketing and sales,
-                where I built the automation for email, content, YouTube asset production and outreach in Python,
-                n8n and make.com, and ran B2B platform research for global positioning.
-              </p>
-            </motion.div>
+                <p className="text-[13px] leading-relaxed" style={{ color: "#bbb" }}>{r.body}</p>
+              </motion.div>
+            ))}
           </FadeUp>
 
           <FadeUp delay={0.18}>
@@ -802,6 +850,10 @@ function AboutSection() {
               style={{ background: "#fff", color: "#000", borderRadius: 3 }}>
               ↓ Download Resume
             </a>
+          </FadeUp>
+
+          <FadeUp delay={0.26}>
+            <RagExplorer />
           </FadeUp>
         </div>
       </div>
@@ -1116,10 +1168,8 @@ const designWork: { src: string; alt: string; title: string; role: string; tags:
   { span: 2, src: "/design-work/resort.jpg", alt: "Resort website: oversized serif headline over a day and night image split", title: "Resort booking site", role: "Design and front-end", tags: ["Next.js", "Motion"], note: "Day and night in one hero, a direct-booking flow, and type that carries the page." },
   { span: 2, src: "/design-work/ops-app.jpg", alt: "Operations dashboard with a kanban pipeline of quotes and orders; names blurred", title: "Operations dashboard redesign", role: "UX redesign", tags: ["Figma", "React", "Design system"], note: "Order pipeline board, quote generator and reports rebuilt around one workflow. Client data blurred." },
   { span: 2, src: "/design-work/training-centre.jpg", alt: "Coaching institute website with a serif display headline on cream", title: "Coaching institute website", role: "Design and front-end", tags: ["HTML", "CSS", "Supabase"], note: "Faculty, courses, locations and an enquiry form for a civil services training centre." },
-  { span: 3, src: "/design-work/trip-app.jpg", alt: "Trip planner app with a Bali hero and a checklist card", title: "Bali Trail: trip planner app", role: "Product design and build", tags: ["PWA", "Cloudflare", "D1"], note: "A day-by-day trip companion with a pre-flight checklist, built as an installable app." },
   { span: 3, src: "/design-work/itinerary.jpg", alt: "Editorial travel itinerary cover titled Discovery Bali", title: "Bali itinerary", role: "Editorial design", tags: ["HTML to PDF", "Typography"], note: "A printable itinerary laid out like a travel magazine, from cover to day pages." },
   { span: 3, src: "/design-work/outreach-desk.jpg", alt: "Approval-first outreach tool: today view with message queue; names blurred", title: "Outreach Desk", role: "Product design", tags: ["Design comps", "Email"], note: "An approval-first tool: review each drafted message, approve, and nothing sends until you press the button." },
-  { span: 3, src: "/design-work/study-guide.jpg", alt: "Study guide site with a large headline: Learn it once, recall it fast", title: "Study guide site", role: "Design and front-end", tags: ["HTML", "CSS", "JS"], note: "Exam notes with a diagram per protocol and a memory hook for every list." },
 ]
 
 function DesignWorkSection() {
@@ -1181,57 +1231,57 @@ function DesignWorkSection() {
 function AssistantMark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M7 5 L10.5 15" stroke="#7dbb46" strokeWidth="3" strokeLinecap="round" />
-      <path d="M17 5 L13.5 15" stroke="#1f7a4c" strokeWidth="3" strokeLinecap="round" />
-      <path d="M12 21 V16" stroke="#7dbb46" strokeWidth="3" strokeLinecap="round" />
+      <path d="M7 5 L10.5 15" stroke="#ededed" strokeWidth="3" strokeLinecap="round" />
+      <path d="M17 5 L13.5 15" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
+      <path d="M12 21 V16" stroke="#ededed" strokeWidth="3" strokeLinecap="round" />
     </svg>
   )
 }
 
 function InsuranceAssistantMockup() {
   const reduce = useReducedMotion()
-  const G = "#256b43", GL = "#e9f1ea", LINE = "#d5e3d7"
+  const G = "#f97316", GL = "#1a1208", LINE = "#1c1d22"
   const history = ["New conversation", "Summarise the policy schedule", "Quick question"]
   return (
-    <div className="flex flex-col h-full" style={{ background: "#f4f7f3", color: "#1b2a22" }}>
+    <div className="flex flex-col h-full" style={{ background: "transparent", color: "#ededed" }}>
       <WindowChrome title="insurance-assistant · workspace" />
       {/* top bar */}
-      <div className="flex items-center gap-3 px-3 py-2 flex-shrink-0" style={{ background: "#fff", borderBottom: `1px solid ${LINE}` }}>
+      <div className="flex items-center gap-3 px-3 py-2 flex-shrink-0" style={{ background: "#050505", borderBottom: `1px solid ${LINE}` }}>
         <div className="flex items-center gap-1.5">
           <AssistantMark />
-          <span className="text-[11px] font-semibold tracking-tight" style={{ color: "#1b2a22" }}>Insurance AI</span>
+          <span className="text-[11px] font-semibold tracking-tight" style={{ color: "#ededed" }}>Insurance AI</span>
         </div>
-        <div className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-full" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
-          <Search className="w-3 h-3" style={{ color: "#6b7f72" }} />
-          <span className="text-[8px]" style={{ color: "#6b7f72" }}>Search workspaces, templates, chats, or documents</span>
+        <div className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-full" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
+          <Search className="w-3 h-3" style={{ color: "#7a7a7a" }} />
+          <span className="text-[8px]" style={{ color: "#7a7a7a" }}>Search workspaces, templates, chats, or documents</span>
         </div>
-        <div className="hidden sm:flex items-center gap-1.5 text-[8px] px-2 py-1 rounded-full" style={{ border: `1px solid ${LINE}`, color: "#3b4d42" }}>
+        <div className="hidden sm:flex items-center gap-1.5 text-[8px] px-2 py-1 rounded-full" style={{ border: `1px solid ${LINE}`, color: "#bbb" }}>
           <Eye className="w-3 h-3" /> Accessibility
         </div>
         <span className="w-5 h-5 rounded-full flex items-center justify-center text-[7px] font-semibold" style={{ background: GL, color: G }}>ME</span>
-        <Bell className="w-3.5 h-3.5" style={{ color: "#3b4d42" }} />
+        <Bell className="w-3.5 h-3.5" style={{ color: "#bbb" }} />
       </div>
       <div className="flex-1 grid min-h-0" style={{ gridTemplateColumns: "27% 1fr 26%" }}>
         {/* left rail */}
-        <div className="p-2.5 flex flex-col gap-2.5 min-h-0" style={{ borderRight: `1px solid ${LINE}`, background: "#f7faf6" }}>
+        <div className="p-2.5 flex flex-col gap-2.5 min-h-0" style={{ borderRight: `1px solid ${LINE}`, background: "#050505" }}>
           <div className="flex items-center gap-1.5 text-[10px] font-semibold">
             <Building2 className="w-3 h-3" /> Personal workspace <ChevronDown className="w-3 h-3" />
           </div>
           <div className="flex gap-1.5">
-            <span className="text-[8px] px-2 py-1 rounded-md text-white flex items-center gap-1" style={{ background: G }}><Plus className="w-2.5 h-2.5" />New chat</span>
-            <span className="text-[8px] px-2 py-1 rounded-md" style={{ border: `1px solid ${G}`, color: G }}>New workspace</span>
+            <span className="text-[8px] px-2 py-1 rounded-md flex items-center gap-1" style={{ background: "#ededed", color: "#000" }}><Plus className="w-2.5 h-2.5" />New chat</span>
+            <span className="text-[8px] px-2 py-1 rounded-md" style={{ border: "1px solid #333", color: "#ccc" }}>New workspace</span>
           </div>
           <p className="text-[8px] flex items-center gap-1"><MessageSquare className="w-2.5 h-2.5" /> Shared chats</p>
           <div style={{ borderTop: `1px solid ${LINE}` }} className="pt-2">
             <p className="text-[8px] font-semibold tracking-wide">TEMPLATES (0)</p>
-            <p className="text-[8px] mt-1" style={{ color: "#6b7f72" }}>No saved templates</p>
+            <p className="text-[8px] mt-1" style={{ color: "#7a7a7a" }}>No saved templates</p>
           </div>
           <div>
             <p className="text-[8px] font-semibold tracking-wide mb-1.5">CHAT HISTORY (3)</p>
             <div className="space-y-1">
               {history.map((h, i) => (
                 <p key={h} className="text-[8px] px-2 py-1.5 rounded-md"
-                  style={i === 1 ? { background: G, color: "#fff" } : { color: "#3b4d42" }}>{h}</p>
+                  style={i === 1 ? { background: "#1c1d22", color: "#ededed" } : { color: "#bbb" }}>{h}</p>
               ))}
             </div>
           </div>
@@ -1239,42 +1289,42 @@ function InsuranceAssistantMockup() {
         {/* chat */}
         <div className="flex flex-col min-h-0 px-3 py-2.5 gap-2">
           <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="self-end text-[8px] px-2 py-1 rounded-md flex items-center gap-1" style={{ border: `1px solid ${LINE}`, color: G, background: "#fff" }}>
+            className="self-end text-[8px] px-2 py-1 rounded-md flex items-center gap-1" style={{ border: `1px solid ${LINE}`, color: G, background: "#0a0a0a" }}>
             <FileText className="w-2.5 h-2.5" /> Sample_Policy_2026.pdf
           </motion.p>
           <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-            className="self-end text-[9px] leading-[1.5] px-3 py-2 rounded-2xl max-w-[88%] text-white" style={{ background: G }}>
+            className="self-end text-[9px] leading-[1.5] px-3 py-2 rounded-2xl max-w-[88%] " style={{ background: "#1c1d22", color: "#ededed" }}>
             Please review the uploaded document carefully and provide a detailed summary
           </motion.p>
           <motion.div initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="flex gap-2">
-            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ border: `1px solid ${LINE}`, background: "#fff" }}><AssistantMark size={12} /></span>
-            <div className="rounded-xl px-3 py-2 flex-1" style={{ background: "#fff", border: `1px solid ${LINE}` }}>
+            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}><AssistantMark size={12} /></span>
+            <div className="rounded-xl px-3 py-2 flex-1" style={{ background: "#0a0a0a", border: `1px solid ${LINE}` }}>
               <p className="text-[10px] font-semibold leading-snug mb-1.5">Detailed summary: Sample Policy 2026 (example document)</p>
               <p className="text-[8px] font-semibold mb-1">Reference: EX-000000</p>
               <p className="text-[8px] font-semibold mb-1" style={{ color: G }}>1. Parties and basic risk details</p>
-              <p className="text-[8px] leading-[1.5]" style={{ color: "#3b4d42" }}>The insured, the cover period, the limit and the main exclusions, each with the page it came from.</p>
+              <p className="text-[8px] leading-[1.5]" style={{ color: "#bbb" }}>The insured, the cover period, the limit and the main exclusions, each with the page it came from.</p>
             </div>
           </motion.div>
           <p className="self-end text-[8px] flex items-center gap-1 mt-auto" style={{ color: G }}><FileText className="w-2.5 h-2.5" /> Create report</p>
-          <div className="flex items-center gap-2 px-2 py-1.5 rounded-xl" style={{ border: `1px solid ${LINE}`, background: "#fff" }}>
+          <div className="flex items-center gap-2 px-2 py-1.5 rounded-xl" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
             <span className="w-4 h-4 rounded-full flex items-center justify-center" style={{ border: `1px solid ${G}`, color: G }}><Plus className="w-2.5 h-2.5" /></span>
-            <span className="text-[8px] flex-1" style={{ color: "#6b7f72" }}>What would you like to know?</span>
-            <Mic className="w-3 h-3" style={{ color: "#6b7f72" }} />
-            <Send className="w-3 h-3" style={{ color: "#6b7f72" }} />
+            <span className="text-[8px] flex-1" style={{ color: "#7a7a7a" }}>What would you like to know?</span>
+            <Mic className="w-3 h-3" style={{ color: "#7a7a7a" }} />
+            <Send className="w-3 h-3" style={{ color: "#7a7a7a" }} />
           </div>
         </div>
         {/* documents */}
-        <div className="p-2.5 min-h-0" style={{ borderLeft: `1px solid ${LINE}`, background: "#fff" }}>
+        <div className="p-2.5 min-h-0" style={{ borderLeft: `1px solid ${LINE}`, background: "#0a0a0a" }}>
           <div className="flex items-center justify-between mb-2">
             <p className="text-[10px] font-semibold">Documents</p>
             <span className="w-5 h-5 rounded-md flex items-center justify-center" style={{ border: `1px solid ${G}`, color: G }}><Upload className="w-3 h-3" /></span>
           </div>
           {[{ n: "Sample_Policy_2026.pdf", m: "13 KB", on: false }, { n: "Sample_Schedule.xlsx", m: "2 MB", on: true }].map(d => (
             <div key={d.n} className="flex items-center gap-1.5 p-1.5 mb-1.5 rounded-lg" style={{ border: `1px solid ${LINE}` }}>
-              <span className="w-3 h-3 rounded-[3px] flex items-center justify-center flex-shrink-0" style={d.on ? { background: G, color: "#fff" } : { border: `1px solid ${LINE}` }}>{d.on && <Check className="w-2 h-2" />}</span>
+              <span className="w-3 h-3 rounded-[3px] flex items-center justify-center flex-shrink-0" style={d.on ? { background: "#ededed", color: "#000" } : { border: `1px solid ${LINE}` }}>{d.on && <Check className="w-2 h-2" />}</span>
               <FileText className="w-3 h-3 flex-shrink-0" style={{ color: G }} />
-              <span className="flex-1 min-w-0"><span className="block text-[8px] truncate">{d.n}</span><span className="block text-[7px]" style={{ color: "#6b7f72" }}>{d.m}</span></span>
-              <Trash2 className="w-3 h-3 flex-shrink-0" style={{ color: "#c0392b" }} />
+              <span className="flex-1 min-w-0"><span className="block text-[8px] truncate">{d.n}</span><span className="block text-[7px]" style={{ color: "#7a7a7a" }}>{d.m}</span></span>
+              <Trash2 className="w-3 h-3 flex-shrink-0" style={{ color: "#7a7a7a" }} />
             </div>
           ))}
         </div>
@@ -1310,20 +1360,20 @@ const FLOW_ICON = { sheet: Sheet, router: Split, ai: Sparkles, globe: Globe, doc
 function ScenarioMap() {
   const byId = Object.fromEntries(flowNodes.map(n => [n.id, n]))
   return (
-    <svg viewBox="0 0 960 650" className="w-full h-auto" role="img"
+    <svg viewBox="10 10 940 630" className="w-full h-auto" role="img"
       aria-label="Scenario map: a scheduled spreadsheet trigger fans out to AI steps and notifications, and a second flow writes the post, publishes it and posts it to LinkedIn.">
       {flowEdges.map(([a, b]) => (
         <line key={a + b} x1={byId[a].x} y1={byId[a].y} x2={byId[b].x} y2={byId[b].y}
-          stroke={byId[a].c} strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.5 7" />
+          stroke={byId[a].c} strokeOpacity="0.6" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.5 7" />
       ))}
       {flowNodes.map((n, i) => {
         const Icon = n.icon === "in" ? null : FLOW_ICON[n.icon]
         return (
           <motion.g key={n.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: Math.min(i * 0.025, 0.8), duration: 0.4 }}>
-            <circle cx={n.x} cy={n.y} r="20" fill={n.c} />
-            {Icon ? <Icon x={n.x - 9} y={n.y - 9} width={18} height={18} color="#fff" strokeWidth={2} />
+            <circle cx={n.x} cy={n.y} r="24" fill={n.c} />
+            {Icon ? <Icon x={n.x - 10} y={n.y - 10} width={20} height={20} color="#fff" strokeWidth={2} />
               : <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">in</text>}
-            {n.id === "ex" && <><circle cx={n.x - 14} cy={n.y + 14} r="9" fill="#fff" stroke="#2f7a4d" strokeWidth="2" /><Clock x={n.x - 19} y={n.y + 9} width={10} height={10} color="#2f7a4d" strokeWidth={2.4} /></>}
+            {n.id === "ex" && <><circle cx={n.x - 17} cy={n.y + 17} r="10" fill="#030303" stroke="#2f7a4d" strokeWidth="2" /><Clock x={n.x - 22} y={n.y + 12} width={10} height={10} color="#7fd19a" strokeWidth={2.4} /></>}
           </motion.g>
         )
       })}
@@ -1419,7 +1469,7 @@ function AutomationSection() {
       </div>
 
       <FadeUp>
-        <div className="rounded-xl grid grid-cols-1 lg:grid-cols-[1fr_380px] overflow-hidden"
+        <div className="rounded-xl grid grid-cols-1 lg:grid-cols-[1fr_520px] overflow-hidden"
           style={{ border: "1px solid #1c1d22" }}>
 
           {/* Copy */}
@@ -1498,38 +1548,35 @@ function AutomationSection() {
       </FadeUp>
 
       <FadeUp>
-        <div className="rounded-xl overflow-hidden mt-10" style={{ border: "1px solid #1c1d22" }}>
-          <div className="p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
-            <div>
-              <p className="text-xs font-medium mb-4" style={{ color: "#f97316" }}>
-                Internal tool · no public demo
-              </p>
-              <h3 className="text-[clamp(22px,2.6vw,30px)] leading-[1.15] tracking-[-0.02em] mb-2"
-                style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
-                Link to Blog to LinkedIn Pipeline
-              </h3>
-              <p className="text-xs mb-7" style={{ color: "#999" }}>make.com · 2026</p>
-              <p className="text-[14px] leading-[1.8] mb-6" style={{ color: "#bbb", maxWidth: 520 }}>
-                A scheduled scenario reads a sheet of source links, an Instagram post or a newsletter. It scrapes each source,
-                has the AI write a blog post from it, publishes the post to the website through GitHub, and posts it to LinkedIn.
-                A Teams message reports every run.
-              </p>
-              <p className="text-[14px] leading-[1.8]" style={{ color: "#bbb", maxWidth: 520 }}>
-                One link in, one published post out, with no step in between to do by hand.
-              </p>
-            </div>
-            <div className="flex flex-wrap content-start gap-1.5 lg:justify-end">
+        <div className="rounded-xl grid grid-cols-1 lg:grid-cols-[1fr_520px] overflow-hidden mt-10"
+          style={{ border: "1px solid #1c1d22" }}>
+          <div className="p-8 lg:p-10">
+            <p className="text-xs font-medium mb-4" style={{ color: "#f97316" }}>
+              Internal tool · no public demo
+            </p>
+            <h3 className="text-[clamp(22px,2.6vw,30px)] leading-[1.15] tracking-[-0.02em] mb-2"
+              style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
+              Link to Blog to LinkedIn Pipeline
+            </h3>
+            <p className="text-xs mb-7" style={{ color: "#999" }}>make.com · 2026</p>
+            <p className="text-[14px] leading-[1.8] mb-6" style={{ color: "#bbb", maxWidth: 460 }}>
+              A scheduled scenario reads a sheet of source links, an Instagram post or a newsletter. It scrapes each source,
+              has the AI write a blog post from it, publishes the post to the website through GitHub, and posts it to LinkedIn.
+              A Teams message reports every run.
+            </p>
+            <p className="text-[14px] leading-[1.8] mb-8" style={{ color: "#bbb", maxWidth: 460 }}>
+              One link in, one published post out, with no step in between to do by hand.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
               {["make.com", "Excel", "AI writing", "GitHub", "LinkedIn", "Teams"].map(tag => (
                 <span key={tag} className="text-xs px-2.5 py-1 rounded-full"
                   style={{ border: "1px solid #333", color: "#ccc" }}>{tag}</span>
               ))}
             </div>
           </div>
-          <div style={{ background: "#f5f5f5", borderTop: "1px solid #1c1d22" }}>
-            <WindowChrome title="make.com · scenario" />
-            <div className="p-4 lg:p-8" style={{ background: "#f5f5f5" }}>
-              <ScenarioMap />
-            </div>
+          <div className="p-6 lg:p-8 flex flex-col justify-center" style={{ background: "#030303", borderLeft: "1px solid #1c1d22" }}>
+            <p className="text-xs font-medium tracking-widest mb-4" style={{ color: "#ccc" }}>Scenario map</p>
+            <ScenarioMap />
           </div>
         </div>
       </FadeUp>
@@ -1936,7 +1983,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
             </Reveal>
             <FadeUp delay={0.1}>
               <p className="text-[15px] leading-[1.75] mt-8 max-w-[420px]" style={{ color: "#bbb" }}>
-                AI chatbot for my business. Machine learning and data science. Website or web app development. AI dashboards and analytics. Business automation (email, sheets, WhatsApp).
+                RAG document Q&A. Websites and web apps. Mobile apps. Predictive models and dashboards. Workflow automation with make.com, n8n and Apps Script.
               </p>
             </FadeUp>
           </div>
@@ -1971,7 +2018,11 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
             </a>
           </div>
         </div>
-        <p className="text-xs mt-14" style={{ color: "#ccc" }}>© 2026 Kanishk Pansari</p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-14 text-xs" style={{ color: "#ccc" }}>
+          <p>© 2026 Kanishk Pansari</p>
+          <Link href="/privacy" className="inline-flex items-center min-h-11 hover:text-white transition-colors">Privacy</Link>
+          <Link href="/terms" className="inline-flex items-center min-h-11 hover:text-white transition-colors">Terms</Link>
+        </div>
       </footer>
     </div>
     </MotionConfig>

@@ -52,7 +52,7 @@ export default function BlogPage() {
                     <div className="flex gap-1.5">
                       {post.tags.slice(0, 3).map(tag => (
                         <span key={tag} className="text-xs px-2 py-0.5 rounded-full"
-                          style={{ border: "1px solid #1c1d22", color: "#333" }}>
+                          style={{ border: "1px solid #444", color: "#fff" }}>
                           {tag}
                         </span>
                       ))}

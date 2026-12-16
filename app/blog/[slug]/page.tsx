@@ -49,7 +49,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="flex gap-1.5 mb-8">
             {post.tags.map(tag => (
               <span key={tag} className="text-xs px-2.5 py-1 rounded-full"
-                style={{ border: "1px solid #1c1d22", color: "#777" }}>
+                style={{ border: "1px solid #444", color: "#fff" }}>
                 {tag}
               </span>
             ))}
