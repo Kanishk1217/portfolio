@@ -818,9 +818,6 @@ function CapabilitySection() {
   const ref = useRef<HTMLElement>(null)
   const inView = useInView(ref, { once: true, margin: "-80px" })
 
-  const bars = [28, 45, 36, 62, 51, 78, 94]
-  const months = ["O", "N", "D", "J", "F", "M", "A"]
-  const BAR_H = 128
 
   // Neural net node positions in a 300×220 viewBox
   const inNodes  = [{ x: 36,  y: 44  }, { x: 36,  y: 110 }, { x: 36,  y: 176 }]
@@ -836,59 +833,7 @@ function CapabilitySection() {
 
   return (
     <section ref={ref}>
-      <div className="grid grid-cols-1 lg:grid-cols-3" style={{ minHeight: "72vh" }}>
-
-        {/* ── Col 1: Revenue bar chart ──────────────────── */}
-        <div className="flex flex-col px-10 pt-14 pb-10"
-          style={{ borderRight: "1px solid #1c1d22" }}>
-          <div className="flex-1 flex flex-col justify-end">
-            <div className="flex items-end justify-between mb-8">
-              <div>
-                <p className="text-xs font-medium tracking-widest mb-2"
-                  style={{ color: "#7a7a7a" }}>Revenue YTD</p>
-                <p className="text-[36px] leading-none tracking-[-0.03em]"
-                  style={{ fontFamily: "var(--font-playfair)", color: "#ededed" }}>
-                  $84.2k
-                </p>
-              </div>
-              <motion.span
-                initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : { opacity: 0 }}
-                transition={{ delay: 0.5 }}
-                className="text-xs px-2.5 py-1 rounded-full self-end mb-0.5"
-                style={{ border: "1px solid #1a3828", color: "#22c55e", background: "#0a180f" }}>
-                ↑ 12.4%
-              </motion.span>
-            </div>
-            <div className="flex items-end gap-1.5" style={{ height: BAR_H }}>
-              {bars.map((h, i) => (
-                <div key={i} className="flex-1 flex flex-col justify-end" style={{ height: "100%" }}>
-                  <motion.div
-                    className="w-full rounded-t-[2px]"
-                    style={{ background: i === bars.length - 1 ? "#ededed" : "#141414" }}
-                    initial={{ height: "0px" }}
-                    animate={inView ? { height: `${Math.round((h / 100) * BAR_H)}px` } : { height: "0px" }}
-                    transition={{ delay: 0.12 + i * 0.08, duration: 0.7, ease: [0.34, 1.1, 0.64, 1] }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-1.5 mt-2">
-              {months.map((m, i) => (
-                <span key={i} className="flex-1 text-xs text-center"
-                  style={{ color: "#7a7a7a" }}>{m}</span>
-              ))}
-            </div>
-          </div>
-          <div className="mt-10 pt-7" style={{ borderTop: "1px solid #1c1d22" }}>
-            <h2 className="text-[20px] leading-snug tracking-[-0.02em] mb-2"
-              style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
-              Data Analysis
-            </h2>
-            <p className="text-[12px] leading-relaxed" style={{ color: "#999" }}>
-              Raw inputs turned into revenue-visible decisions.
-            </p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2" style={{ minHeight: "72vh" }}>
 
         {/* ── Col 2: Neural network SVG ─────────────────── */}
         <div className="flex flex-col px-10 pt-14 pb-10"
@@ -1824,7 +1769,7 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
           <div>
             <p className="text-[28px] leading-none tracking-[-0.02em] mb-4"
               style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
-              Let's work together.
+              Let&apos;s work together.
             </p>
             <a href="mailto:kanishkpansari1217@gmail.com" className="text-[12px] transition-colors hover:text-[#ededed]" style={{ color: "#999" }}>
               kanishkpansari1217@gmail.com
