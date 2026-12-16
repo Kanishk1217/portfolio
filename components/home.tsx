@@ -13,7 +13,7 @@ import {
   type MotionValue,
 } from "framer-motion"
 import { useState, useEffect, useRef } from "react"
-import { Mail, ExternalLink, ArrowRight, Rocket, Sheet, Moon, Sparkles, Split, Globe, FileText, MessageSquare, Type, Code, FileSearch, Clock, Search, Bell, Eye, Plus, Upload, Trash2, Mic, Send, ChevronDown, Building2, Pencil, Check, X, Menu as MenuIcon, ZoomIn } from "lucide-react"
+import { Mail, ExternalLink, ArrowRight, Rocket, Sheet, Moon, Sparkles, Split, Globe, FileText, MessageSquare, Type, Code, FileSearch, Clock, Search, Bell, Eye, Plus, Upload, Trash2, Mic, Send, ChevronDown, ThumbsUp, ThumbsDown, Copy, RefreshCw, Building2, Pencil, Check, X, Menu as MenuIcon, ZoomIn } from "lucide-react"
 import { SiGithub, SiPython, SiTypescript, SiPostgresql, SiFastapi, SiReact, SiNextdotjs, SiPytorch, SiScikitlearn, SiDocker, SiFlutter, SiSupabase, SiCloudflare, SiTailwindcss, SiGithubactions, SiNodedotjs } from "react-icons/si"
 import Link from "next/link"
 import Nav from "@/components/nav"
@@ -1270,95 +1270,165 @@ function AssistantMark({ size = 22 }: { size?: number }) {
   )
 }
 
+type SourceKey = "p3" | "p5" | "p5b" | "p12" | "p41"
+const SOURCES: Record<SourceKey, { page: number; first: number; lines: string[]; hl: [number, number] }> = {
+  p3: { page: 3, first: 5, hl: [8, 9], lines: ["3. PERIOD OF INSURANCE", "3.1 This Policy covers loss occurring during", "the Period of Insurance.", "3.2 The Period is twelve (12) months from the", "Inception Date shown in the Schedule.", "3.3 Cover ends at 24:00 on the expiry date.", "3.4 Renewal needs written agreement."] },
+  p5: { page: 5, first: 1, hl: [2, 3], lines: ["5. LIMITS", "5.1 The Limit of Liability is the amount", "stated in the Schedule for each Occurrence.", "5.2 The Limit is reduced by any payment", "already made for the same Occurrence.", "5.3 Defence costs are inside the Limit.", "5.4 No other limit applies unless endorsed."] },
+  p5b: { page: 5, first: 1, hl: [6, 6], lines: ["5. LIMITS", "5.1 The Limit of Liability is the amount", "stated in the Schedule for each Occurrence.", "5.2 The Limit is reduced by any payment", "already made for the same Occurrence.", "5.3 Defence costs are inside the Limit.", "5.4 No other limit applies unless endorsed."] },
+  p12: { page: 12, first: 4, hl: [5, 9], lines: ["12. EXCLUSIONS", "12.1 This Policy does not cover loss arising from:", "(a) war, invasion or acts of foreign enemies;", "(b) nuclear or radioactive contamination;", "(c) wilful or dishonest acts of the Insured;", "(d) losses known before the Inception Date.", "12.2 Exclusions apply to all sections."] },
+  p41: { page: 41, first: 1, hl: [2, 3], lines: ["ENDORSEMENT 4", "The Period of Insurance is extended by", "thirty (30) days at no additional premium.", "All other terms remain unchanged.", "Signed for the Insurer.", "", ""] },
+}
+const ANSWER: { k: string; v: string; cites: { key: SourceKey; label: string }[] }[] = [
+  { k: "Cover period", v: "12 months from the inception date, extended by 30 days under Endorsement 4.", cites: [{ key: "p3", label: "p.3, l.8" }, { key: "p41", label: "p.41, l.2" }] },
+  { k: "Limit of liability", v: "The amount stated in the Schedule, for each occurrence.", cites: [{ key: "p5", label: "p.5, l.2" }] },
+  { k: "Main exclusions", v: "War, nuclear contamination, wilful acts, and losses known before inception.", cites: [{ key: "p12", label: "p.12, l.5-9" }] },
+]
+
+// Insurance document assistant: the sample content is generic. Citations are real controls, and the source pane
+// shows the cited lines highlighted, which is what the system does for every answer.
 function InsuranceAssistantMockup() {
   const reduce = useReducedMotion()
-  const G = "#f97316", GL = "#1a1208", LINE = "#1c1d22"
-  const history = ["New conversation", "Summarise the policy schedule", "Quick question"]
+  const [sel, setSel] = useState<SourceKey>("p12")
+  const LINE = "#1c1d22", ACC = "#f97316"
+  const src = SOURCES[sel]
+  const rise = (d: number) => ({ initial: reduce ? false : { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 0.35 } } as const)
   return (
     <div className="flex flex-col h-full" style={{ background: "transparent", color: "#ededed" }}>
       <WindowChrome title="insurance-assistant · workspace" />
-      {/* top bar */}
       <div className="flex items-center gap-3 px-3 py-2 flex-shrink-0" style={{ background: "#050505", borderBottom: `1px solid ${LINE}` }}>
         <div className="flex items-center gap-1.5">
           <AssistantMark />
-          <span className="text-[11px] font-semibold tracking-tight" style={{ color: "#ededed" }}>Insurance AI</span>
+          <span className="text-[12px] font-semibold tracking-tight">Insurance AI</span>
         </div>
         <div className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-full" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
           <Search className="w-3 h-3" style={{ color: "#7a7a7a" }} />
-          <span className="text-[8px]" style={{ color: "#7a7a7a" }}>Search workspaces, templates, chats, or documents</span>
+          <span className="text-[10px]" style={{ color: "#7a7a7a" }}>Search chats, templates and documents</span>
         </div>
-        <div className="hidden sm:flex items-center gap-1.5 text-[8px] px-2 py-1 rounded-full" style={{ border: `1px solid ${LINE}`, color: "#bbb" }}>
-          <Eye className="w-3 h-3" /> Accessibility
-        </div>
-        <span className="w-5 h-5 rounded-full flex items-center justify-center text-[7px] font-semibold" style={{ background: GL, color: G }}>ME</span>
+        <span className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-semibold" style={{ background: "#1a1208", color: ACC }}>ME</span>
         <Bell className="w-3.5 h-3.5" style={{ color: "#bbb" }} />
       </div>
-      <div className="flex-1 grid min-h-0" style={{ gridTemplateColumns: "27% 1fr 26%" }}>
+
+      <div className="flex-1 grid min-h-0" style={{ gridTemplateColumns: "23% 1fr 31%" }}>
         {/* left rail */}
-        <div className="p-2.5 flex flex-col gap-2.5 min-h-0" style={{ borderRight: `1px solid ${LINE}`, background: "#050505" }}>
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold">
+        <div className="p-3 flex flex-col gap-3 min-h-0" style={{ borderRight: `1px solid ${LINE}`, background: "#050505" }}>
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold">
             <Building2 className="w-3 h-3" /> Personal workspace <ChevronDown className="w-3 h-3" />
           </div>
-          <div className="flex gap-1.5">
-            <span className="text-[8px] px-2 py-1 rounded-md flex items-center gap-1" style={{ background: "#ededed", color: "#000" }}><Plus className="w-2.5 h-2.5" />New chat</span>
-            <span className="text-[8px] px-2 py-1 rounded-md" style={{ border: "1px solid #333", color: "#ccc" }}>New workspace</span>
-          </div>
-          <p className="text-[8px] flex items-center gap-1"><MessageSquare className="w-2.5 h-2.5" /> Shared chats</p>
-          <div style={{ borderTop: `1px solid ${LINE}` }} className="pt-2">
-            <p className="text-[8px] font-semibold tracking-wide">TEMPLATES (0)</p>
-            <p className="text-[8px] mt-1" style={{ color: "#7a7a7a" }}>No saved templates</p>
+          <span className="text-[10px] px-2.5 py-1.5 rounded-md flex items-center justify-center gap-1 font-medium" style={{ background: "#ededed", color: "#000" }}><Plus className="w-3 h-3" />New chat</span>
+          <div>
+            <p className="text-[9px] font-semibold tracking-wide mb-1.5" style={{ color: "#999" }}>CHAT HISTORY</p>
+            {["Cover period and exclusions", "Summarise the schedule", "Quick question"].map((h, i) => (
+              <p key={h} className="text-[10px] px-2 py-1.5 rounded-md mb-1 truncate" style={i === 0 ? { background: LINE, color: "#ededed" } : { color: "#bbb" }}>{h}</p>
+            ))}
           </div>
           <div>
-            <p className="text-[8px] font-semibold tracking-wide mb-1.5">CHAT HISTORY (3)</p>
-            <div className="space-y-1">
-              {history.map((h, i) => (
-                <p key={h} className="text-[8px] px-2 py-1.5 rounded-md"
-                  style={i === 1 ? { background: "#1c1d22", color: "#ededed" } : { color: "#bbb" }}>{h}</p>
-              ))}
-            </div>
+            <p className="text-[9px] font-semibold tracking-wide mb-1.5" style={{ color: "#999" }}>TEMPLATES</p>
+            <p className="text-[10px] px-2 py-1.5 rounded-md flex items-center gap-1.5" style={{ border: `1px solid ${LINE}`, color: "#bbb" }}><FileText className="w-3 h-3" />Policy summary</p>
           </div>
         </div>
+
         {/* chat */}
-        <div className="flex flex-col min-h-0 px-3 py-2.5 gap-2">
-          <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="self-end text-[8px] px-2 py-1 rounded-md flex items-center gap-1" style={{ border: `1px solid ${LINE}`, color: G, background: "#0a0a0a" }}>
-            <FileText className="w-2.5 h-2.5" /> Sample_Policy_2026.pdf
+        <div className="flex flex-col min-h-0 px-4 py-3 gap-3">
+          <motion.p {...rise(0.15)} className="self-end text-[10px] px-2 py-1 rounded-md flex items-center gap-1" style={{ border: `1px solid ${LINE}`, color: "#bbb", background: "#0a0a0a" }}>
+            <FileText className="w-3 h-3" style={{ color: ACC }} /> Sample_Policy_2026.pdf
           </motion.p>
-          <motion.p initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-            className="self-end text-[9px] leading-[1.5] px-3 py-2 rounded-2xl max-w-[88%] " style={{ background: "#1c1d22", color: "#ededed" }}>
-            Please review the uploaded document carefully and provide a detailed summary
+          <motion.p {...rise(0.3)} className="self-end text-[11px] leading-[1.5] px-3 py-2 rounded-2xl max-w-[88%]" style={{ background: LINE, color: "#ededed" }}>
+            What is the cover period, and what are the main exclusions?
           </motion.p>
-          <motion.div initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="flex gap-2">
-            <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}><AssistantMark size={12} /></span>
-            <div className="rounded-xl px-3 py-2 flex-1" style={{ background: "#0a0a0a", border: `1px solid ${LINE}` }}>
-              <p className="text-[10px] font-semibold leading-snug mb-1.5">Detailed summary: Sample Policy 2026 (example document)</p>
-              <p className="text-[8px] font-semibold mb-1">Reference: EX-000000</p>
-              <p className="text-[8px] font-semibold mb-1" style={{ color: G }}>1. Parties and basic risk details</p>
-              <p className="text-[8px] leading-[1.5]" style={{ color: "#bbb" }}>The insured, the cover period, the limit and the main exclusions, each with the page it came from.</p>
+          <motion.div {...rise(0.5)} className="flex gap-2">
+            <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}><AssistantMark size={13} /></span>
+            <div className="rounded-xl px-3 py-2.5 flex-1 min-w-0" style={{ background: "#0a0a0a", border: `1px solid ${LINE}` }}>
+              <p className="text-[9px] font-semibold tracking-wide mb-2" style={{ color: ACC }}>AI ANSWER · FROM YOUR DOCUMENT</p>
+              {ANSWER.map(r => (
+                <div key={r.k} className="mb-2.5">
+                  <p className="text-[11px] leading-[1.5]"><span className="font-semibold">{r.k}. </span><span style={{ color: "#ccc" }}>{r.v}</span></p>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {r.cites.map(c => (
+                      <button key={c.key} type="button" aria-pressed={sel === c.key} onClick={() => setSel(c.key)}
+                        className="font-mono text-[9px] px-1.5 py-0.5 rounded cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white"
+                        style={sel === c.key ? { background: "#1a1208", color: ACC, border: `1px solid ${ACC}` } : { background: "transparent", color: "#bbb", border: "1px solid #333" }}>
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <p className="text-[10px] leading-[1.5] pt-2" style={{ color: "#999", borderTop: `1px solid ${LINE}` }}>The cover period appears in 2 places, so both are listed. Check the cited pages before relying on this.</p>
+              <div className="flex items-center gap-3 mt-2" style={{ color: "#7a7a7a" }}>
+                <ThumbsUp className="w-3 h-3" /><ThumbsDown className="w-3 h-3" /><Copy className="w-3 h-3" /><RefreshCw className="w-3 h-3" />
+              </div>
             </div>
           </motion.div>
-          <p className="self-end text-[8px] flex items-center gap-1 mt-auto" style={{ color: G }}><FileText className="w-2.5 h-2.5" /> Create report</p>
-          <div className="flex items-center gap-2 px-2 py-1.5 rounded-xl" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
-            <span className="w-4 h-4 rounded-full flex items-center justify-center" style={{ border: `1px solid ${G}`, color: G }}><Plus className="w-2.5 h-2.5" /></span>
-            <span className="text-[8px] flex-1" style={{ color: "#7a7a7a" }}>What would you like to know?</span>
-            <Mic className="w-3 h-3" style={{ color: "#7a7a7a" }} />
-            <Send className="w-3 h-3" style={{ color: "#7a7a7a" }} />
+          <motion.p {...rise(0.7)} className="self-end text-[11px] leading-[1.5] px-3 py-2 rounded-2xl max-w-[88%]" style={{ background: LINE, color: "#ededed" }}>
+            Are defence costs covered?
+          </motion.p>
+          <motion.div {...rise(0.9)} className="flex gap-2">
+            <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}><AssistantMark size={13} /></span>
+            <div className="rounded-xl px-3 py-2.5 flex-1 min-w-0" style={{ background: "#0a0a0a", border: `1px solid ${LINE}` }}>
+              <p className="text-[11px] leading-[1.5]" style={{ color: "#ccc" }}>Yes, but they sit inside the Limit of Liability, so they reduce what is left to pay claims.</p>
+              <button type="button" aria-pressed={sel === "p5b"} onClick={() => setSel("p5b")}
+                className="font-mono text-[9px] px-1.5 py-0.5 rounded cursor-pointer mt-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white"
+                style={sel === "p5b" ? { background: "#1a1208", color: ACC, border: `1px solid ${ACC}` } : { background: "transparent", color: "#bbb", border: "1px solid #333" }}>
+                p.5, l.6
+              </button>
+            </div>
+          </motion.div>
+          <div className="mt-auto flex flex-col gap-2">
+            <div className="flex gap-1.5">
+              {["Create report", "Compare with schedule"].map(t => (
+                <span key={t} className="text-[9px] px-2 py-1 rounded-full" style={{ border: "1px solid #333", color: "#bbb" }}>{t}</span>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
+              <span className="w-4 h-4 rounded-full flex items-center justify-center" style={{ border: `1px solid ${ACC}`, color: ACC }}><Plus className="w-2.5 h-2.5" /></span>
+              <span className="text-[10px] flex-1" style={{ color: "#7a7a7a" }}>Ask about this policy</span>
+              <Mic className="w-3 h-3" style={{ color: "#7a7a7a" }} />
+              <Send className="w-3 h-3" style={{ color: "#7a7a7a" }} />
+            </div>
           </div>
         </div>
-        {/* documents */}
-        <div className="p-2.5 min-h-0" style={{ borderLeft: `1px solid ${LINE}`, background: "#0a0a0a" }}>
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-[10px] font-semibold">Documents</p>
-            <span className="w-5 h-5 rounded-md flex items-center justify-center" style={{ border: `1px solid ${G}`, color: G }}><Upload className="w-3 h-3" /></span>
+
+        {/* sources */}
+        <div className="p-3 min-h-0 flex flex-col gap-3" style={{ borderLeft: `1px solid ${LINE}`, background: "#050505" }}>
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold">Sources</p>
+            <span className="w-5 h-5 rounded-md flex items-center justify-center" style={{ border: `1px solid ${LINE}`, color: "#bbb" }}><Upload className="w-3 h-3" /></span>
           </div>
-          {[{ n: "Sample_Policy_2026.pdf", m: "13 KB", on: false }, { n: "Sample_Schedule.xlsx", m: "2 MB", on: true }].map(d => (
-            <div key={d.n} className="flex items-center gap-1.5 p-1.5 mb-1.5 rounded-lg" style={{ border: `1px solid ${LINE}` }}>
-              <span className="w-3 h-3 rounded-[3px] flex items-center justify-center flex-shrink-0" style={d.on ? { background: "#ededed", color: "#000" } : { border: `1px solid ${LINE}` }}>{d.on && <Check className="w-2 h-2" />}</span>
-              <FileText className="w-3 h-3 flex-shrink-0" style={{ color: G }} />
-              <span className="flex-1 min-w-0"><span className="block text-[8px] truncate">{d.n}</span><span className="block text-[7px]" style={{ color: "#7a7a7a" }}>{d.m}</span></span>
-              <Trash2 className="w-3 h-3 flex-shrink-0" style={{ color: "#7a7a7a" }} />
+          {[{ n: "Sample_Policy_2026.pdf", m: "48 pages", on: true }, { n: "Sample_Schedule.xlsx", m: "2 MB", on: false }].map(d => (
+            <div key={d.n} className="flex items-center gap-1.5 p-1.5 rounded-lg" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
+              <span className="w-3 h-3 rounded-[3px] flex items-center justify-center flex-shrink-0" style={d.on ? { background: "#ededed", color: "#000" } : { border: "1px solid #333" }}>{d.on && <Check className="w-2 h-2" />}</span>
+              <span className="flex-1 min-w-0"><span className="block text-[10px] truncate">{d.n}</span><span className="block text-[9px]" style={{ color: "#7a7a7a" }}>{d.m}</span></span>
             </div>
           ))}
+          <div className="rounded-lg overflow-hidden min-h-0" style={{ border: `1px solid ${LINE}`, background: "#0a0a0a" }}>
+            <div className="flex items-center justify-between px-2.5 py-1.5" style={{ borderBottom: `1px solid ${LINE}` }}>
+              <span className="text-[9px] font-semibold tracking-wide" style={{ color: "#999" }}>CITED LINES</span>
+              <span className="font-mono text-[9px]" style={{ color: ACC }}>p.{src.page}</span>
+            </div>
+            <div className="py-1.5">
+              {src.lines.map((t, i) => {
+                const n = src.first + i
+                const on = n >= src.hl[0] && n <= src.hl[1]
+                return (
+                  <div key={sel + n} className="flex gap-2 px-2.5 py-[3px]" style={{ background: on ? "rgba(249,115,22,0.12)" : "transparent" }}>
+                    <span className="font-mono text-[9px] w-3 text-right flex-shrink-0" style={{ color: on ? ACC : "#555" }}>{n}</span>
+                    <span className="text-[9.5px] leading-[1.45]" style={{ color: on ? "#ededed" : "#999" }}>{t}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div>
+            <p className="text-[9px] font-semibold tracking-wide mb-1.5" style={{ color: "#999" }}>JUMP TO SECTION</p>
+            {([["p3", "3  Period of insurance"], ["p5", "5  Limits"], ["p12", "12  Exclusions"], ["p41", "Endorsement 4"]] as [SourceKey, string][]).map(([k, label]) => (
+              <button key={k} type="button" onClick={() => setSel(k)}
+                className="w-full flex items-center justify-between text-left text-[10px] px-2 py-1.5 rounded-md mb-1 cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white"
+                style={sel === k ? { background: LINE, color: "#ededed" } : { color: "#bbb" }}>
+                <span>{label}</span><span className="font-mono text-[9px]" style={{ color: sel === k ? ACC : "#7a7a7a" }}>p.{SOURCES[k].page}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-[9px] leading-[1.5]" style={{ color: "#7a7a7a" }}>Select a citation to see the exact lines the answer came from.</p>
         </div>
       </div>
     </div>
