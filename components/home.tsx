@@ -1103,10 +1103,50 @@ function CredentialsSection() {
               </div>
             </div>
             <p className="text-[15px] mb-1" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>Kanishk Pansari: Résumé</p>
-            <p className="text-xs mb-5" style={{ color: "#999" }}>Data Science &amp; AI Engineer · 2026</p>
+            <p className="text-xs mb-5" style={{ color: "#999" }}>AI Engineer · 2026</p>
             <span className="text-xs transition-colors group-hover:text-[#ededed]" style={{ color: "#ccc" }}>Download PDF ↓</span>
           </a>
         </FadeUp>
+      </div>
+    </section>
+  )
+}
+
+// ─── Design work (client names deliberately omitted) ─────────────────────────
+const designWork = [
+  { src: "/design-work/wellness.jpg", alt: "Marketing site for a meditation app: dark night-sky hero with product cards", title: "Meditation app marketing site", role: "Design and front-end", tags: ["Next.js", "Tailwind CSS", "Motion"], note: "Product story, pricing and a schools page. Dark hero that resolves into a light reading surface." },
+  { src: "/design-work/law.jpg", alt: "Law firm website: editorial serif headline on a warm off-white page", title: "Law firm website", role: "Design and front-end", tags: ["Static site", "SEO", "Accessibility"], note: "Six pages, a compliance disclaimer gate, partner profiles and an enquiry flow. Serif-led and quiet." },
+  { src: "/design-work/resort.jpg", alt: "Resort website: oversized serif headline over a day and night image split", title: "Resort booking site", role: "Design and front-end", tags: ["Next.js", "Cloudflare", "Motion"], note: "Day and night modes in one hero, a direct-booking flow, and type that carries the page." },
+]
+
+function DesignWorkSection() {
+  return (
+    <section id="design" className="max-w-[1200px] mx-auto px-8 py-28 scroll-mt-14">
+      <FadeUp>
+        <h2 className="leading-[1] tracking-[-0.025em] mb-3"
+          style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px, 4vw, 48px)", color: "#ededed" }}>
+          Design work
+        </h2>
+        <p className="text-[14px] leading-[1.8] mb-12" style={{ color: "#bbb", maxWidth: 520 }}>
+          Websites I designed and built for clients. Names are withheld; walkthroughs on request.
+        </p>
+      </FadeUp>
+      <div className="grid gap-10 md:grid-cols-5">
+        {designWork.map((w, i) => (
+          <FadeUp key={w.title} delay={i * 0.05} className={["md:col-span-3", "md:col-span-2", "md:col-span-3 md:col-start-3"][i]}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={w.src} alt={w.alt} width={1440} height={900} loading="lazy"
+              className="w-full h-auto mb-5" style={{ border: "1px solid #1c1d22", borderRadius: 4 }} />
+            <h3 className="text-[15px] mb-1" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", color: "#ededed" }}>{w.title}</h3>
+            <p className="text-xs mb-3" style={{ color: "#999" }}>{w.role}</p>
+            <p className="text-[13px] leading-[1.7] mb-4" style={{ color: "#bbb" }}>{w.note}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {w.tags.map(t => (
+                <span key={t} className="text-xs px-2.5 py-1 rounded-full" style={{ border: "1px solid #333", color: "#ccc" }}>{t}</span>
+              ))}
+            </div>
+          </FadeUp>
+        ))}
       </div>
     </section>
   )
@@ -1560,6 +1600,9 @@ export default function Home({ posts }: { posts: PostMeta[] }) {
 
       {/* ══ WORK (scroll-scrubbed) */}
       <WorkSection />
+
+      {/* ══ DESIGN WORK */}
+      <DesignWorkSection />
 
       {/* ══ AUTOMATION (internal tools) */}
       <AutomationSection />
