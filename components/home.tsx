@@ -1174,7 +1174,7 @@ const skills: { name: string; level: number; proof: string }[] = [
   { name: "AWS (Lambda, S3, Bedrock)", level: 3, proof: "Containerised retrieval service in production" },
   { name: "Flutter and mobile", level: 3, proof: "iOS and Android app with billing" },
   { name: "Docker and CI", level: 3, proof: "Containers, GitHub Actions" },
-  { name: "Local model training", level: 2, proof: "Aura, a local model, in progress" },
+  { name: "Local model training", level: 2, proof: "Ora, a local model, in progress" },
 ]
 
 function SkillsSection() {
@@ -1209,17 +1209,17 @@ function SkillsSection() {
   )
 }
 
-function AuraMockup() {
+function OraMockup() {
   const chat = [
     { who: "you", text: "Summarise what changed in my notes this week." },
-    { who: "aura", text: "Three things: the retrieval notes were rewritten, two experiments were closed, and one open question is left on evaluation." },
+    { who: "ora", text: "Three things: the retrieval notes were rewritten, two experiments were closed, and one open question is left on evaluation." },
     { who: "you", text: "Which experiment should I run next?" },
   ]
   return (
     <div className="flex flex-col h-full" style={{ background: "transparent" }}>
-      <WindowChrome title="aura · local" />
+      <WindowChrome title="ora · local" />
       <div className="flex items-center justify-between px-4 py-2.5 flex-shrink-0" style={{ borderBottom: "1px solid #1c1d22", background: "#050505" }}>
-        <span className="font-mono text-[10px] font-bold" style={{ color: "#ededed", letterSpacing: "0.1em" }}>AURA</span>
+        <span className="font-mono text-[10px] font-bold" style={{ color: "#ededed", letterSpacing: "0.1em" }}>ORA</span>
         <span className="font-mono text-[8px] px-2 py-1 rounded-[3px]" style={{ border: "1px solid #1c1d22", color: "#999" }}>on-device</span>
       </div>
       <div className="flex-1 px-4 py-4 space-y-3 overflow-hidden">
@@ -1242,7 +1242,7 @@ function AuraMockup() {
         </div>
       </div>
       <div className="px-4 py-3 flex-shrink-0" style={{ borderTop: "1px solid #1c1d22" }}>
-        <div className="font-mono text-[9px] px-3 py-2 rounded-[4px]" style={{ border: "1px solid #1c1d22", color: "#7a7a7a" }}>Ask Aura anything</div>
+        <div className="font-mono text-[9px] px-3 py-2 rounded-[4px]" style={{ border: "1px solid #1c1d22", color: "#7a7a7a" }}>Ask Ora anything</div>
       </div>
     </div>
   )
@@ -1291,14 +1291,14 @@ const projects = [
     Mockup: CreditScoringMockup,
   },
   {
-    title: "Aura",
+    title: "Ora",
     sub: "Local Language Model",
     year: "2026",
     desc: "A language model I am training to run on my own machine, with a chat interface on top. Built to keep the data local and to learn how a model is actually shaped, from the training data to the reply.",
     tags: ["Python", "Model Training", "Local AI", "Evaluation"],
     link: "",
     github: "",
-    Mockup: AuraMockup,
+    Mockup: OraMockup,
   },
 ]
 
