@@ -1468,15 +1468,15 @@ function ScenarioMap() {
         <line key={a + b} x1={byId[a].x} y1={byId[a].y} x2={byId[b].x} y2={byId[b].y}
           stroke={byId[a].c} strokeOpacity="0.6" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.5 7" />
       ))}
-      {flowNodes.map((n, i) => {
+      {flowNodes.map((n) => {
         const Icon = n.icon === "in" ? null : FLOW_ICON[n.icon]
         return (
-          <motion.g key={n.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: Math.min(i * 0.025, 0.8), duration: 0.4 }}>
+          <g key={n.id}>
             <circle cx={n.x} cy={n.y} r="24" fill={n.c} />
             {Icon ? <Icon x={n.x - 10} y={n.y - 10} width={20} height={20} color="#fff" strokeWidth={2} />
               : <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">in</text>}
             {n.id === "ex" && <><circle cx={n.x - 17} cy={n.y + 17} r="10" fill="#030303" stroke="#2f7a4d" strokeWidth="2" /><Clock x={n.x - 22} y={n.y + 12} width={10} height={10} color="#7fd19a" strokeWidth={2.4} /></>}
-          </motion.g>
+          </g>
         )
       })}
     </svg>
