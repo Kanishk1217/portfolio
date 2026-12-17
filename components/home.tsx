@@ -2131,7 +2131,7 @@ export default function Home({ posts, section }: { posts: PostMeta[]; section?: 
       </section>
 
       {/* ══ WRITING */}
-      <section id="writing" className="max-w-[1200px] mx-auto px-8 py-28">
+      <section id="articles" className="max-w-[1200px] mx-auto px-8 py-28">
         <div className="flex items-end justify-between mb-20">
           <div>
             <Reveal>
