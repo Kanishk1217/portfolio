@@ -1926,6 +1926,8 @@ export function SiteFooter() {
       <footer className="max-w-[1200px] mx-auto px-8 py-16">
         <div className="flex items-start justify-between gap-8">
           <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={40} height={40} className="w-10 h-10 rounded-[10px] mb-5" />
             <p className="text-[28px] leading-none tracking-[-0.02em] mb-4"
               style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400, color: "#ededed" }}>
               Let&apos;s work together.

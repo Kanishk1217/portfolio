@@ -52,6 +52,8 @@ export default function Nav() {
     >
       <Link href="/" className="flex items-center gap-2.5 mr-3 text-white hover:text-white transition-colors select-none" aria-label="Kanishk Pansari, home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" width={28} height={28} className="hidden sm:block w-7 h-7 rounded-[7px]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/avatar.jpg" alt="" width={32} height={32} className="w-8 h-8 rounded-full object-cover" style={{ border: "1px solid #333" }} />
         <span className="text-[18px] sm:text-[22px] leading-none whitespace-nowrap" style={{ fontFamily: "var(--font-playfair)", fontStyle: "italic", fontWeight: 400 }}>
           Kanishk Pansari
